@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
-import { dungeonRelease } from '../../data/plugins';
+import { dungeonRelease, dungeonPreview } from '../../data/plugins';
 
 /** 与插件 plugin.yml 的版本一致；改版本时同步这一处 */
 const version = dungeonRelease.version;
@@ -12,7 +12,7 @@ const toc = [
   { id: 'download', label: '下载与版本' },
   { id: 'upgrade', label: '安装与升级' },
   { id: 'configuration', label: '新版配置与样例' },
-  { id: 'mythic', label: 'MythicMobs 接入' },
+  { id: 'mythic', label: 'MythicMobs 接入' },   { id: 'mythic-preview', label: '1.5.3 神话适配开发包' },
   { id: 'runtime', label: '生成与首领血量' },
   { id: 'performance', label: '准备速度配置' },
   { id: 'what', label: '这是什么' },
@@ -105,6 +105,17 @@ const toc = [
       <li>神话怪失踪先找回原实体；持续失踪会异常结束并退还实扣体力，不重建技能阶段、不直接算通关。</li>
       <li>Mythic自身也开启BossBar时可能显示两条，可在其怪物配置中关闭一条。</li>
     </ul>
+
+    <h3 id="mythic-preview">{dungeonPreview.version} 神话适配开发包</h3>
+    <p>
+      程序地图与自建模板地图都可让原版怪物和 MythicMobs 怪物出现在同一波。配置使用 <code>MM:内部ID</code>，依然兼容 <code>MYTHIC:内部ID</code>；怪物内部 ID 区分大小写。
+      神话怪的技能、血量与装备仍在 MythicMobs 中配置。请先用独立测试服验证你的技能包、首领阶段和清场逻辑。
+    </p>
+    <p>
+      新增只读 <code>/nwd api</code> 命令，可用 <code>/nwd api status</code> 查看接入状态，<code>/nwd api mobs</code> 查看怪物目录。
+      开发包不会取代上方推荐的 1.5.1 正式版。
+      <a href={dungeonPreview.releaseUrl}>开发包发布说明</a> · <a href={dungeonPreview.downloadUrl}>下载开发包 JAR</a>
+    </p>
 
     <h2 id="runtime">怪物生成与首领血量</h2>
     <ul>

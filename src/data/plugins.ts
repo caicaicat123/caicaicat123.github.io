@@ -21,6 +21,13 @@ export const dungeonRelease = {
   releaseUrl: 'https://github.com/caicaicat123/nwndungeon/releases/tag/v1.5.1',
 } as const;
 
+/** 随机副本的开发包：不替换官网的正式版下载。 */
+export const dungeonPreview = {
+  version: '1.5.3',
+  downloadUrl: 'https://github.com/caicaicat123/nwndungeon/releases/download/v1.5.3/nwndungeon-1.5.3.jar',
+  releaseUrl: 'https://github.com/caicaicat123/nwndungeon/releases/tag/v1.5.3',
+} as const;
+
 /** 插件页首屏摘要：先给出结论，便于直接摘取 */
 export const pluginsSummary =
   '新世界网络（NWN）自研并公开了两个《我的世界》服务端插件：随机副本（NWNDungeon）与幽灵（TheGhost）。两者均按 MIT 许可开源，可下载 jar 后部署至 Paper / Purpur 服务端。随机副本现已发布 1.5.1 正式版，每张卡片提供当前正式版的 jar 下载。';
