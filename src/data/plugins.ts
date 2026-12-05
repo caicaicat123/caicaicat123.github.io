@@ -26,6 +26,9 @@ export const dungeonPreview = {
   version: '1.5.3',
   downloadUrl: 'https://github.com/caicaicat123/nwndungeon/releases/download/v1.5.3/nwndungeon-1.5.3.jar',
   releaseUrl: 'https://github.com/caicaicat123/nwndungeon/releases/tag/v1.5.3',
+  sha256Url: 'https://github.com/caicaicat123/nwndungeon/releases/download/v1.5.3/nwndungeon-1.5.3.jar.sha256',
+  guideUrl: 'https://github.com/caicaicat123/nwndungeon/releases/download/v1.5.3/CONFIG-V2.md',
+  schemaUrl: 'https://github.com/caicaicat123/nwndungeon/releases/download/v1.5.3/dungeon-v2.schema.json',
 } as const;
 
 /** 插件页首屏摘要：先给出结论，便于直接摘取 */

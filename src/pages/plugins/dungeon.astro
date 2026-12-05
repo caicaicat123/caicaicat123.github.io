@@ -8,6 +8,10 @@ const version = dungeonRelease.version;
 
 const configurationExample = "schema-version: 2\nid: mine                       # 唯一副本ID；修改ID会被视为另一个副本\nkind: generated                # generated=程序地图；template=编辑器自建地图\nname: '&6废弃矿洞'              # 副本显示名\nicon: IRON_BLOCK\n\nentrance:\n  random-generation: true\n  worlds: [world]              # 留空列表表示服从全局世界名单\n  block: IRON_BLOCK            # 程序入口的难度标记方块\n  weight: 10                  # 10 / 所有可用入口权重之和；不是固定10%\n\nsettings:\n  time-limit-minutes: 20\n  stamina-cost: 25\n  money-reward: 1000\n\nrooms:\n  - id: 1                     # 从1开始，按顺序连续编号\n    name: '&e矿洞入口'          # 玩家进入这一关时，显示在屏幕上的Title\n    waves:\n      - mobs:                 # 第一波\n          ZOMBIE: 3\n          SKELETON: 2\n      - mobs:                 # 第二波\n          HUSK: 2\n  - id: 2\n    name: '&c矿洞深处'\n    boss: true                # 只有最后一间房写true\n    waves:                    # 首领登场前的小怪波；直接出首领可写 waves: []\n      - mobs:\n          ZOMBIE: 2\n\nboss:\n  type: HUSK\n  name: '&6矿洞监工'\n  guards:                     # 前置波清完后，与首领同时出现\n    ZOMBIE: 2\n\n  attributes:                 # 首领属性单独一栏\n    health: 160               # 生命值点数；20点=10颗心；支持小数\n    damage: 8                 # 基础攻击力，还会受武器与效果影响\n    movement-speed: 0.23\n    armor: 6\n    legacy-strength: false    # 迁移旧版时为true，保留原来的强度/抗性效果\n\n  equipment:                  # 首领装备与附魔单独一栏\n    mainhand:\n      item: IRON_AXE\n      enchants:\n        sharpness: 2\n    helmet:\n      item: IRON_HELMET\n  equipment-drop-chance: 0.0  # 装备掉落概率；0=不掉\n\nrewards:\n  supply:                     # 关卡补给池；空列表[]表示不放物品\n    - item: BREAD\n      weight: 3\n      min: 1\n      max: 3\n  completion:                 # 通关奖励池\n    - item: DIAMOND\n      weight: 1\n      min: 1\n      max: 2\n      chance: 0.3             # 30%概率进入本次候选池，之后仍参与weight抽取";
 
+const previewMythicExample = "RuinsScout:\n  Type: SKELETON\n  Display: '遗迹巡逻兵'\n  Health: 40\n  Equipment:\n    - BOW HAND\nRuinsCaptain:\n  Type: HUSK\n  Display: '遗迹卫队长'\n  Health: 160";
+const previewDungeonExample = "schema-version: 2\nid: ruins_patrol\nkind: generated\nname: '&b遗迹巡逻队'\nicon: STONE_BRICKS\nentrance:\n  random-generation: false\nsettings:\n  time-limit-minutes: 25\n  max-concurrent-runs: 1\n  stamina-cost: 25\n  money-reward: 1000\nrooms:\n  - id: 1\n    name: '&e外墙'\n    waves:\n      - mobs: {ZOMBIE: 2, 'MM:RuinsScout': 2}\n  - id: 2\n    name: '&c卫队长'\n    boss: true\n    waves: []\nboss:\n  type: 'MYTHIC:RuinsCaptain'\n  guards: {'MM:RuinsScout': 2}\nrewards:\n  supply-mode: independent\n  supply:\n    - {item: BREAD, chance: 1, min: 2, max: 4}\n  completion-mode: shared\n  completion:\n    - {item: DIAMOND, weight: 2, min: 1, max: 2}";
+
+
 const toc = [
   { id: 'download', label: '下载与版本' },
   { id: 'upgrade', label: '安装与升级' },
@@ -29,11 +33,11 @@ const toc = [
 
 <BaseLayout
   title="随机副本 - 支持文档"
-  description="NWNDungeon 1.5.1 正式版支持文档：新版 YAML 配置完整样例、旧配置备份转换、MythicMobs 接入、首领血量与装备附魔、安装升级和编辑器说明。"
+  description="NWNDungeon 支持文档：1.5.1 正式版的安装与编辑器说明，及 1.5.3 开发包的 MythicMobs 混排配置、只读工具接口、奖励和测试回退。"
 >
   <DocsLayout
     title="随机副本支持文档"
-    intro="1.5.1 使用一个副本一个 YAML 的新版配置，并可接入 MythicMobs。这里提供完整配置样例、旧服转换步骤、血量管理规则及自建地图操作说明。"
+    intro="1.5.1 正式版与 1.5.3 开发包分开说明。了解 YAML 配置、MythicMobs 接入、升级和自建地图编辑。"
     version={version}
     status="stable"
     toc={toc}
@@ -61,6 +65,8 @@ const toc = [
       通过 134 项离线检查、26 项新配置专项、34 项真实 Mythic 专项，以及视距/模拟距离均为 3 的隔离服 67 项自检；
       不同服务端与插件组合仍应先在自己的测试环境验证。
     </p>
+
+    <p>使用开发包请直接前往 <a href="#mythic-preview">1.5.3 配置、接口及回退说明</a>。</p>
 
     <h2 id="upgrade">安装与升级</h2>
     <ol>
@@ -93,7 +99,7 @@ const toc = [
       <li>错误编号、重复ID、非法数值会阻止整批重载，保留当前有效配置。编辑器发现文件已被外部修改时会拒绝覆盖，请先重载。</li>
     </ul>
     <p>转换备份位于<code>config-backups/时间/</code>，旧文件保留。编辑器奖励箱直接写对应副本文件的rewards，空箱子清空对应奖励池。自建地图的rooms数量须与关卡门划分出的关数一致。</p>
-    <p>更多字段与回退步骤见<a href="https://github.com/caicaicat123/nwndungeon/blob/main/CONFIG-V2.md">新版配置手册</a>；默认文件见<a href="https://github.com/caicaicat123/nwndungeon/tree/main/dungeons">三档副本样例</a>。</p>
+    <p>更多字段与回退步骤见<a href="https://github.com/caicaicat123/nwndungeon/blob/v1.5.1/CONFIG-V2.md">新版配置手册</a>；默认文件见<a href="https://github.com/caicaicat123/nwndungeon/tree/v1.5.1/dungeons">三档副本样例</a>。</p>
 
     <h2 id="mythic">MythicMobs 接入</h2>
     <p>安装可正常运行的MythicMobs 5.x后，波次与护卫可写<code>'MYTHIC:MineGuard': 2</code>，首领type可写<code>'MYTHIC:MineKing'</code>。ID大小写必须一致，生成等级为1。</p>
@@ -108,14 +114,73 @@ const toc = [
 
     <h3 id="mythic-preview">{dungeonPreview.version} 神话适配开发包</h3>
     <p>
-      程序地图与自建模板地图都可让原版怪物和 MythicMobs 怪物出现在同一波。配置使用 <code>MM:内部ID</code>，依然兼容 <code>MYTHIC:内部ID</code>；怪物内部 ID 区分大小写。
-      神话怪的技能、血量与装备仍在 MythicMobs 中配置。请先用独立测试服验证你的技能包、首领阶段和清场逻辑。
+      本节专用于 <strong>1.5.3 开发包</strong>，不是正式版升级通知。官网默认仍推荐 1.5.1；除本节外，页面原有安装、编辑器及常见问题以 1.5.1 为基线。
+      1.5.3 保留 <code>schema-version: 2</code>，新增 <code>MM:</code> 短写法与只读工具接口；升级不会自动将旧副本的原版怪替换成神话怪。
     </p>
     <p>
-      新增只读 <code>/nwd api</code> 命令，可用 <code>/nwd api status</code> 查看接入状态，<code>/nwd api mobs</code> 查看怪物目录。
-      开发包不会取代上方推荐的 1.5.1 正式版。
-      <a href={dungeonPreview.releaseUrl}>开发包发布说明</a> · <a href={dungeonPreview.downloadUrl}>下载开发包 JAR</a>
+      <a href={dungeonPreview.releaseUrl}>发布说明</a> · <a href={dungeonPreview.downloadUrl}>下载 1.5.3 JAR</a> ·
+      <a href={dungeonPreview.sha256Url}>SHA-256 校验文件</a> · <a href={dungeonPreview.guideUrl}>配置与接口手册</a> ·
+      <a href={dungeonPreview.schemaUrl}>JSON Schema</a>。这些文件均指向本版本的发布资产。
     </p>
+
+    <h4 id="preview-authoring">先选地图，再编写配置</h4>
+    <ol>
+      <li><strong>程序地图：</strong>在 <code>plugins/NWNDungeon/dungeons/&lt;id&gt;.yml</code> 创建 <code>kind: generated</code> 的配置，由插件生成地形。调试时先将 <code>entrance.random-generation</code> 设为 <code>false</code>，避免在新区块自然生成入口。</li>
+      <li><strong>自建模板：</strong>用 <code>/nwd edit</code> 进入编辑流程，搭建并保存模板，再编辑生成的 <code>kind: template</code> 文件。保留 <code>world</code>、<code>entrance</code>、<code>markers</code>、模板世界文件及已有 <code>registry.yml</code>；主要修改 <code>rooms</code>、<code>boss</code> 和 <code>rewards</code>。不要把程序地图示例仅改成 <code>template</code> 就直接使用。</li>
+      <li><strong>配置房间：</strong>房间 ID 从 1 连续编号，只有最后一间标记 <code>boss: true</code>。普通房间至少有一波，每波最多 256 只。首领房的 <code>waves</code> 是前置波，可以写成 <code>[]</code> 直接进入首领战；<code>boss.guards</code> 与首领同时出场。</li>
+      <li><strong>核对标记：</strong>模板需放置安全的出生点与出口，并为每波留匹配的刷怪点；用关卡门分隔房间，YAML 房间数应与关卡门划出的关数一致。按需配置检查点，并实测清场开门、死亡后回到已激活检查点、通关出口。标记方法见下文<a href="#markers">标记的语义</a>。</li>
+    </ol>
+
+    <h4 id="preview-example">最小可用示例：同一波混排原版与神话怪</h4>
+    <p>先把示例怪物保存为 MythicMobs 的 <code>Mobs/ruins.yml</code>，运行 <code>/mm reload</code>。内部 ID 区分大小写。</p>
+    <pre><code>{previewMythicExample}</code></pre>
+    <p>再把副本保存为 <code>plugins/NWNDungeon/dungeons/ruins_patrol.yml</code>。<code>MM:</code> 与 <code>MYTHIC:</code> 都可用于波次、护卫和首领；建议给带冒号的引用加引号。</p>
+    <pre><code>{previewDungeonExample}</code></pre>
+    <p>
+      神话怪的血量、技能、装备和仇恨由 MythicMobs 管理，副本血条读取实体实际生命值。引用目标须使用可战斗的原版 Mob 载体。
+      未安装 MythicMobs 时，可把波次与护卫换成原版类型，并将首领改为原版类型、配置 <code>boss.attributes.health</code>。
+      召唤物不会自动列为清场目标；删除、替换或跨世界传送首领本体的技能需逐个验证，不要假设会保留原首领的追踪。
+    </p>
+
+    <h4 id="preview-rewards">补给、个人与共享奖励</h4>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="1.5.3 奖励模式对照表"><table>
+      <thead><tr><th>用途</th><th>写法</th><th>结算方式</th></tr></thead>
+      <tbody>
+        <tr><td>共享通关箱</td><td><code>completion-mode: shared</code>、<code>weight</code>、<code>min/max</code></td><td>队伍共用箱子；可重复抽取。可选 <code>chance</code> 控制条目先进入候选池的概率，不是最终出货概率。</td></tr>
+        <tr><td>个人通关物品</td><td><code>completion-mode: personal</code>、<code>item</code>、<code>amount</code>、<code>chance</code></td><td>按通关时仍在队伍中的成员分别判断每项，不填 <code>weight</code>。例如 <code>completion: [&#123;item: DIAMOND, amount: 3, chance: 1&#125;]</code>。</td></tr>
+        <tr><td>各项独立判定的补给箱</td><td><code>supply-mode: independent</code>、<code>chance</code>、<code>min/max</code> 或 <code>amount</code></td><td>每项单独判断；<code>chance: 1</code> 为必出。未切换时仍用默认权重模式。</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      通关金币仍依赖服务器可用的 <code>eco give</code>。启用个人奖励时，先测试满背包与离线补领；不要把待发记录当作配置样例发布。
+      若发现交付中断或待核对记录，应保留奖励日志和玩家存档，确认实际到账后再处理，不要直接清空日志或重复发奖。
+    </p>
+
+    <h4 id="preview-api">只读工具接口 v1</h4>
+    <p>
+      控制台、RCON 或拥有 <code>nwd.dev</code>、<code>nwd.admin</code> 任一权限的玩家可使用；兼容旧命名空间下的对应权限。
+      每次返回一个 JSON 对象：<code>apiVersion</code> 与 <code>ok</code> 为通用字段，成功取 <code>data</code>，失败取 <code>error</code>。
+      工具只读取或检查，不写配置、不开副本。已解析的 YAML 可先用 JSON Schema 做结构检查，再以服务端检查为准。
+    </p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="1.5.3 工具命令"><table>
+      <thead><tr><th>命令</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>/nwd api status</code></td><td>查看插件版本、配置格式、MythicMobs 连接状态和支持的操作。</td></tr>
+        <tr><td><code>/nwd api mobs [页码]</code></td><td>列出当前 MythicMobs 内部 ID，从第 1 页开始，每页 20 项。</td></tr>
+        <tr><td><code>/nwd api resolve MM:RuinsScout</code></td><td>解析引用并检查其战斗实体载体。</td></tr>
+        <tr><td><code>/nwd api dungeons [页码]</code></td><td>列出磁盘中的 v2 副本 ID，包括停用项。</td></tr>
+        <tr><td><code>/nwd api check ruins_patrol</code></td><td>检查磁盘上的配置与显式神话怪引用。其他损坏配置也可能让检查报错。</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4 id="preview-validation">测试、运行预算与回退</h4>
+    <ol>
+      <li><strong>先备份再安装。</strong>保留旧 JAR、插件数据目录及模板；个人奖励启用后，和对应玩家存档一起备份。停止测试服后替换 JAR，确保同一插件只有一个 JAR；启动并确认版本，再跑 <code>/nwd api status</code>。</li>
+      <li><strong>逐层检查。</strong>改怪物定义后先 <code>/mm reload</code>，写 YAML 后执行 <code>/nwd api check &lt;id&gt;</code>，通过再 <code>/nwd reload</code>，由有权限的玩家在测试服运行 <code>/nwd test ruins_patrol</code> 开新局。<code>check</code> 不验证出生落点、技能实际执行或可否通关。实测首领血条、护卫清场、检查点、掉线重连、奖励与退出。</li>
+      <li><strong>控制并发。</strong>示例 <code>settings.max-concurrent-runs: 1</code> 适合先单局验收。两种地图共用 <code>performance.max-active-runs</code> 名额，准备中也计入；<code>performance.build-budget-ms</code> 是内置建造和清理的每 tick 软预算，不会中断单个 Bukkit 操作。<code>instance.empty-recycle-minutes</code> 默认 5 分钟。先测区块加载、模板复制及多局时的 tick 耗时，再调大容量。</li>
+      <li><strong>故障回退。</strong>如果重载校验失败，先修正日志指出的字段，不要覆盖备份。若需退回 1.5.1，停服、保留一份故障现场，再恢复原 JAR 和同批备份的配置及数据；旧版不应被要求读取 <code>MM:</code>、个人奖励或其他预览版新增字段。换 JAR 必须完整重启，而不是只执行 <code>/nwd reload</code>。</li>
+    </ol>
+
 
     <h2 id="runtime">怪物生成与首领血量</h2>
     <ul>
