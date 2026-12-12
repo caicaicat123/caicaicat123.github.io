@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "../../components/LinkArrow.astro";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const docs = [
@@ -36,13 +37,13 @@ const docs = [
       <ul class="entries">
         {docs.map(({type,title,detail,href,label}) => <li>
           <div><p class="kind">{type}</p><h3>{title}</h3><p>{detail}</p></div>
-          <a href={href} aria-label={title + '：' + label}>{label} <span aria-hidden="true">↗</span></a>
+          <a href={href} aria-label={title + '：' + label}>{label} <LinkArrow /></a>
         </li>)}
       </ul>
     </section>
     <section id="security-reports" class="reading-section" aria-labelledby="reports-title">
       <header><p class="folio">02 / ADVISORIES</p><h2 id="reports-title" data-motion="static">安全报告</h2></header>
-      <div class="index-entry"><div><h3>NWBBS 安全公告</h3><p>在公告索引集中查阅发布日期、核实状态和报告版本。</p></div><a href="/security/advisories/">进入公告索引 <span aria-hidden="true">↗</span></a></div>
+      <div class="index-entry"><div><h3>NWBBS 安全公告</h3><p>在公告索引集中查阅发布日期、核实状态和报告版本。</p></div><a href="/security/advisories/">进入公告索引 <LinkArrow /></a></div>
     </section>
   </div>
 </BaseLayout>

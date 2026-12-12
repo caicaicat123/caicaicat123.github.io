@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "./LinkArrow.astro";
 import { site, footerNav } from '../data/site';
 import { friends } from '../data/friends';
 const footerGroups = [
@@ -19,7 +20,7 @@ const footerGroups = [
           <h2>{heading}</h2>
           <ul>
             {links.map(({label,href}) => (
-              <li><a href={href}>{label}{href.startsWith('https:') && <span aria-hidden="true">↗</span>}</a></li>
+              <li><a href={href}>{label}{href.startsWith('https:') && <LinkArrow />}</a></li>
             ))}
           </ul>
         </div>

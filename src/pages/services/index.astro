@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "../../components/LinkArrow.astro";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import PluginGlyph from '../../components/PluginGlyph.astro';
@@ -70,8 +71,8 @@ const repositories: Record<string, string> = {
             </div>
             <p>{plugin.desc}</p>
             <div class="services-project__links">
-              <a href={repositories[plugin.tag]} target="_blank" rel="noopener noreferrer">查看 GitHub 项目 <span aria-hidden="true">↗</span></a>
-              {plugin.tag === 'NWNDungeon' && <a href="https://www.minebbs.com/resources/nwndungeon.18299/" target="_blank" rel="noopener noreferrer">MineBBS 发布页 <span aria-hidden="true">↗</span></a>}
+              <a href={repositories[plugin.tag]} target="_blank" rel="noopener noreferrer">查看 GitHub 项目 <LinkArrow /></a>
+              {plugin.tag === 'NWNDungeon' && <a href="https://www.minebbs.com/resources/nwndungeon.18299/" target="_blank" rel="noopener noreferrer">MineBBS 发布页 <LinkArrow /></a>}
               <a href="/plugins/">功能与下载</a>
             </div>
           </article>

@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "../components/LinkArrow.astro";
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ServerStatus from '../components/ServerStatus.astro';
 import ConnectionAddress from '../components/ConnectionAddress.astro';
@@ -19,7 +20,7 @@ const address = isPlaceholder(site.minecraft.port) ? site.minecraft.javaIp : sit
         <p>自 {site.startedAt} 年起，一座不重置的 Minecraft 生存世界。</p>
         <div class="field-hero-actions">
           <ConnectionAddress address={address} home />
-          <a class="field-link" href="/plugins/">看自研插件 <span aria-hidden="true">↗</span></a>
+          <a class="field-link" href="/plugins/">看自研插件 <LinkArrow /></a>
         </div>
       </div>
       <FieldPrint />
@@ -27,32 +28,32 @@ const address = isPlaceholder(site.minecraft.port) ? site.minecraft.javaIp : sit
     <div class="a-live field-live">
       <a href="/minecraft/#server-status" aria-label="查看服务器实时在线人数和运行详情"><ServerStatus mini /></a>
       <span>Minecraft Java 版</span>
-      <a href="/minecraft/#connect">入服指南 <span aria-hidden="true">↗</span></a>
+      <a href="/minecraft/#connect">入服指南 <LinkArrow /></a>
     </div>
 
     <section id="works" class="a-block">
-      <div class="a-line"><h2>自研插件</h2><a href="/plugins/">所有插件与下载 ↗</a></div>
+      <div class="a-line"><h2>自研插件</h2><a href="/plugins/">所有插件与下载 <LinkArrow /></a></div>
       <div class="a-pair">
         {plugins.map((p,i)=><a href={i?'/plugins/#theghost':'/plugins/dungeon/'}>
           <div class="a-photo"><img src={i?'/images/moon-field-840.webp':'/images/gate-field-840.webp'} width="840" height="560" decoding="async" loading="lazy" alt=""/></div>
-          <h3>{p.name} <small>{p.tag}</small><span>↗</span></h3>
+          <h3>{p.name} <small>{p.tag}</small><LinkArrow /></h3>
           <p>{i?'在聊天里叫它的名字。它会记住最近的对话，偶尔送礼，偶尔捉弄你。':'在野外发现遗迹，和队友进入独立副本，挑战一波波怪物与首领。'}</p>
         </a>)}
       </div>
     </section>
     <section class="a-block a-service">
       <div><h2>插件定制与技术支持</h2><p>从修改已有插件到开发新玩法，按需求沟通，价格面议。</p>
-        <a href="/services/#service-contact" class="a-dark">聊聊需求 ↗</a></div>
+        <a href="/services/#service-contact" class="a-dark">聊聊需求 <LinkArrow /></a></div>
       <figure><blockquote>“{customerReview.paragraphs[0].match(/加载后[^。]+。/)?.[0] ?? customerReview.paragraphs[0]}”</blockquote>
-        <figcaption><img src={customerReview.avatar} alt="" loading="lazy" width="34" height="34"/>{customerReview.author}<a href="/services/#customer-reviews">完整评价 ↗</a></figcaption>
+        <figcaption><img src={customerReview.avatar} alt="" loading="lazy" width="34" height="34"/>{customerReview.author}<a href="/services/#customer-reviews">完整评价 <LinkArrow /></a></figcaption>
       </figure>
     </section>
     <section class="field-project-link" aria-labelledby="security-title">
       <div><h2 id="security-title">NWBBS 安全团队</h2><p>维护新世界网络自有项目的安全，并为合作伙伴提供经授权的安全防务。</p></div>
-      <a class="field-link" href="/security/">了解安全团队 <span aria-hidden="true">↗</span></a>
+      <a class="field-link" href="/security/">了解安全团队 <LinkArrow /></a>
     </section>
     <section class="a-block">
-      <div class="a-line"><h2>最新动态</h2><a href="/blog/">所有文章 ↗</a></div>
+      <div class="a-line"><h2>最新动态</h2><a href="/blog/">所有文章 <LinkArrow /></a></div>
       <div class="a-news">
         {posts.map(({id,data},i)=><a href={`/blog/${id}/`}>
           <small>{data.category}　 {formatDate(data.pubDate)}</small><h3>{data.title}</h3>

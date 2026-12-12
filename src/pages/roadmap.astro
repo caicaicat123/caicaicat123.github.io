@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "../components/LinkArrow.astro";
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { roadmap } from '../data/roadmap';
 const milestones = [['delivered','已交付'],['ongoing','进行中'],['next','下一步']] as const;
@@ -23,7 +24,7 @@ const milestones = [['delivered','已交付'],['ongoing','进行中'],['next','�
       {roadmap.map((line, i) => <article class="lane" aria-labelledby={'lane-'+i}>
         <header>
           <h2 id={'lane-'+i} data-motion="static">{line.title}</h2>
-          <a href={line.href}>{line.label} <span aria-hidden="true">↗</span></a>
+          <a href={line.href}>{line.label} <LinkArrow /></a>
         </header>
         <dl>
           {milestones.map(([key,label]) => <div data-step={key}>

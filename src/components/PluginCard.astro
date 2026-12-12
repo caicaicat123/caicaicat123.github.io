@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "./LinkArrow.astro";
 interface Props {
   name: string;
   tag: string;
@@ -21,7 +22,7 @@ const detailHref = dungeon ? '/plugins/dungeon/' : 'https://github.com/caicaicat
   <p class="field-meta">{platform} <span class="field-divider" aria-hidden="true"></span> {status}</p>
   <div class="field-plugin__actions">
     <a href={download.href} class="btn btn-accent" aria-label={`下载${name}正式版 ${version} 的 jar 文件`}>下载 {version} <span aria-hidden="true">↓</span></a>
-    <a href={detailHref} class="field-link">使用文档 <span aria-hidden="true">↗</span></a>
+    <a href={detailHref} class="field-link">使用文档 <LinkArrow /></a>
   </div>
   <details class="field-disclosure field-plugin__notes">
     <summary>了解功能与更新</summary>

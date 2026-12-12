@@ -18,7 +18,6 @@ const isCurrent = (url: string) => path.startsWith(url);
       <div>{group.map(([label,url])=><a href={url} aria-current={isCurrent(url) ? 'page' : undefined}>{label}</a>)}</div>
     </details>
   </nav>
-  <a class="security-quick" href="/security/" aria-current={isCurrent('/security/') ? 'page' : undefined}>NWBBS安全</a>
   <div class="a-tools"><ThemeToggle/><a class="a-dark field-nav-join" href="/minecraft/#connect">入服指南</a>
     <button id="a-toggle" type="button" aria-expanded="false" aria-controls="a-links" aria-label="展开导航"><i></i><i></i></button>
   </div>
@@ -52,12 +51,9 @@ const isCurrent = (url: string) => path.startsWith(url);
 </script>
 
 <style>
-  .security-quick { display: none; }
   #a-links > a { white-space: nowrap; }
-  @media (min-width: 360px) and (max-width: 800px) {
-    .security-quick { display: inline-flex; align-items: center; min-block-size: 44px; font-size: 14px; font-weight: 500; white-space: nowrap; }
-    .security-quick:hover { color: var(--orange); }
-    .a-nav:has(#a-toggle[aria-expanded="true"]) .security-quick { visibility: hidden; }
+  @media (max-width: 800px) {
+    .a-nav .field-nav-join { display: none; }
   }
   @media (min-width: 801px) and (max-width: 935px) {
     .a-nav #a-links { gap: 12px; font-size: 14px; }

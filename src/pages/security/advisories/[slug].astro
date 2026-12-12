@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "../../../components/LinkArrow.astro";
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { securityReports, type Advisory } from '../../../data/security-reports';
 
@@ -23,7 +24,7 @@ const headingParts = report.headingParts ?? [report.title];
     <dl class="facts" aria-label="关键信息">
       <div><dt>核心问题</dt><dd>{report.abstract}</dd></div>
       <div><dt>影响核实到哪</dt><dd>{report.confirmedScope} <mark>{report.impactBoundary}</mark></dd></div>
-      <div><dt>用户需要做什么</dt><dd>{report.userAction} <a href="/security/#report">报告异常 <span aria-hidden="true">↗</span></a></dd></div>
+      <div><dt>用户需要做什么</dt><dd>{report.userAction} <a href="/security/#report">报告异常 <LinkArrow /></a></dd></div>
     </dl>
 
     <section class="advisory-section" aria-labelledby="action-title">

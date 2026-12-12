@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "../../components/LinkArrow.astro";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SecurityPrint from '../../components/SecurityPrint.astro';
 import { site } from '../../data/site';
@@ -24,7 +25,7 @@ const practices = [
         <p>我们维护新世界网络自有网站、论坛和服务，也为合作伙伴提供经授权的安全防务，涵盖安全审查、配置加固、修复验证与事件响应协同。</p>
         <div class="team-actions">
           <a class="a-dark" href="#report">报告安全问题 <span aria-hidden="true">↓</span></a>
-          <a class="history" href="/security/advisories/">查看报告 <span aria-hidden="true">↗</span></a>
+          <a class="history" href="/security/advisories/">查看报告 <LinkArrow /></a>
         </div>
       </div>
       <SecurityPrint />
@@ -33,7 +34,7 @@ const practices = [
       <div class="practices-head">
         <h2 id="practice-title" data-motion="static">工作范围</h2>
         <p>合作开始前，双方先明确授权、系统范围与联络方式。</p>
-        <a class="cooperate" href={partnerships}>洽谈安全合作 <span aria-hidden="true">↗</span></a>
+        <a class="cooperate" href={partnerships}>洽谈安全合作 <LinkArrow /></a>
       </div>
       <ul>
         {practices.map(({title,detail}, i)=><li>
@@ -48,7 +49,7 @@ const practices = [
       <div>
         <p>如果发现账号、权限或数据保护异常，请通过官网联系邮箱 <a href={mailbox}>{site.email}</a> 私下告诉我们。说明受影响的页面或功能、发现时间和异常现象即可。</p>
         <p class="note">请勿发送密码、密钥或用户个人资料，也请避免公开未修复问题的细节。</p>
-        <p class="archive-link"><a href="/security/advisories/">历史记录：全部安全公告 <span aria-hidden="true">↗</span></a></p>
+        <p class="archive-link"><a href="/security/advisories/">历史记录：全部安全公告 <LinkArrow /></a></p>
       </div>
     </section>
   </div>

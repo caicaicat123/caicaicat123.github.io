@@ -1,4 +1,5 @@
 ---
+import LinkArrow from "../../../components/LinkArrow.astro";
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { advisoryPath, securityReports } from '../../../data/security-reports';
 ---
@@ -11,7 +12,7 @@ import { advisoryPath, securityReports } from '../../../data/security-reports';
         <h1 id="bulletin-title">安全公告</h1>
         <p>查看已整理的发布日期、核实状态与公告版本。</p>
       </div>
-      <a class="bulletin-action" href="/security/#report">报告安全问题 <span aria-hidden="true">↗</span></a>
+      <a class="bulletin-action" href="/security/#report">报告安全问题 <LinkArrow /></a>
     </section>
     <table role="table" aria-label="安全公告列表">
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">发布日期</th><th scope="col" role="columnheader">公告</th><th scope="col" role="columnheader">核实状态</th><th scope="col" role="columnheader">版本</th></tr></thead>
@@ -20,7 +21,7 @@ import { advisoryPath, securityReports } from '../../../data/security-reports';
           const latest = report.updates.at(-1);
           return <tr role="row">
             <td role="cell"><time class="serial" datetime={report.publicationDate}>{report.publicationDate}</time></td>
-            <th scope="row" role="rowheader"><a class="title-link" href={advisoryPath(report)}>{report.title} <span aria-hidden="true">↗</span></a></th>
+            <th scope="row" role="rowheader"><a class="title-link" href={advisoryPath(report)}>{report.title} <LinkArrow /></a></th>
             <td role="cell"><span class="state"><i aria-hidden="true"></i>{report.status}</span></td>
             <td role="cell">{latest?.label ?? '暂无公开稿'}</td>
           </tr>;
