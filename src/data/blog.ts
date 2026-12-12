@@ -9,7 +9,7 @@ export const blogCategories = [
   {
     slug: 'dev',
     name: '开发记录',
-    desc: '插件、网站与 Mod 的开发过程和踩坑记录。',
+    desc: '插件与网站的开发过程和踩坑记录。',
   },
   {
     slug: 'notes',

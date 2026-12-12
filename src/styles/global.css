@@ -319,12 +319,12 @@ kbd {
   }
 }
 
-/* 单色光晕（/mod 首屏装饰用） */
+/* 单色光晕 */
 .glow-primary {
   background: radial-gradient(closest-side, var(--wash-1), transparent 70%);
 }
 
-/* 局部像素网格：区块内的装饰底纹（/mod 首屏、404 标记）。
+/* 局部像素网格：区块内的装饰底纹（404 标记）。
    与首屏那层 .bg-grid 是两回事 —— 后者固定铺满视口且带径向遮罩，这个只在局部用。 */
 .pixel-grid {
   background-image: linear-gradient(var(--color-line) 1px, transparent 1px),

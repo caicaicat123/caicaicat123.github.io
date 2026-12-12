@@ -5,7 +5,7 @@ body.site-redesign{
 html[data-theme=dark] body.site-redesign{
  --paper:#182325;--ink:#f6efdc;--muted:#cac6b8;--rule:#404c4c;--panel:#202e30;--orange:#f6835e;
 }
-body.site-redesign:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.048;z-index:10;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23p)' opacity='1' d='M0 0h170v170H0z'/%3E%3C/svg%3E")}
+body.site-redesign{background:var(--paper) url("/images/paper-grain-tile.png") repeat;}
 .a-nav{height:80px;border-bottom:1px solid var(--rule)}
 .a-name,.atelier :is(h1,h2,h3),.a-service blockquote{font-family:var(--display);font-weight:700}
 .a-name{font-size:21px;letter-spacing:.04em}
@@ -48,7 +48,3 @@ body.site-redesign:after{content:"";position:fixed;inset:0;pointer-events:none;o
  .a-intro{overflow:clip;overflow-clip-margin:4.9vw}
 }
 @media(max-width:540px){.woodcut .valley-print{height:auto}.woodcut{margin-top:42px;margin-bottom:20px}}
-@media(prefers-reduced-motion:no-preference){
- .atelier h1 svg{animation:inkline .65s .35s ease-out both}
- @keyframes inkline{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-}

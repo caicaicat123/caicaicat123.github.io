@@ -34,7 +34,7 @@ npm run preview  # 预览 dist/
 ├─ scripts/generate-og.mjs        # 重新生成分享图
 └─ src/
    ├─ components/                 # 页面组件（页头、页脚、Hero 轮播、服务器状态…）
-   ├─ data/                       # 站点信息、服务器、Mod 计划、项目、路线图
+   ├─ data/                       # 站点信息、服务器、项目、路线图
    ├─ layouts/                    # 基础布局
    ├─ pages/                      # 路由
    └─ styles/global.css           # 设计令牌与通用样式
@@ -50,7 +50,8 @@ npm run preview  # 预览 dist/
 |---|---|
 | `src/data/site.ts` | 站点名、域名、邮箱、服务器地址与版本、社区入口 |
 | `src/data/minecraft.ts` | 服务器特点、规则、加入教程、公告 |
-| `src/data/mod.ts` | 钢铁雄心 4 Mod 的状态与待定项 |
+| `src/pages/security/index.astro` | NWBBS 安全团队职责与报告方式 |
+| `src/pages/docs/index.astro` | 技术文档与安全通报的目录页 |
 | `src/data/projects.ts` | 项目卡片 |
 | `src/data/roadmap.ts` | 发展路线图 |
 
@@ -76,6 +77,6 @@ node scripts/generate-og.mjs
 ## 验收要点
 
 - `npm run build` 无错误。
-- 所有路由可访问：`/`、`/minecraft`、`/mod`、`/projects`、`/roadmap`、`/about`、`/contact`、`/404`。
+- 所有路由可访问：`/`、`/minecraft`、`/security`、`/projects`、`/roadmap`、`/about`、`/contact`、`/404`。
 - 移动端 375px 宽度无横向滚动。
 - `public/CNAME` 内容为 `nwbbs.cn`，`astro.config.mjs` 的 `site` 为 `https://nwbbs.cn`，`base` 为 `/`。

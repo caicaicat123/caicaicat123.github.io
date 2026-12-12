@@ -1,37 +1,68 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
 import { site } from '../data/site';
-const path=Astro.url.pathname;
-const groups=[
- {name:'作品',links:[['Minecraft 插件','/plugins/'],['钢铁雄心 IV','/mod/'],['定制开发','/services/']]},
- {name:'关于',links:[['工作室','/about/'],['发展路线','/roadmap/'],['联系我们','/contact/'],['服务状态','/status/']]}
-];
+const path = Astro.url.pathname;
+const group = [['文档', '/docs/'], ['工作室', '/about/'], ['发展路线', '/roadmap/'], ['联系我们', '/contact/'], ['服务状态', '/status/']];
+const isCurrent = (url: string) => path.startsWith(url);
 ---
-  <header class="a-nav a-frame">
-    <a href="/" class="a-name"><img src="/nwn-mark.svg" width="28" height="33" alt=""/>{site.name}</a>
-    <nav id="a-links" aria-label="主导航">
-      <a href="/minecraft/" aria-current={path.startsWith("/minecraft/")?"page":undefined}>服务器</a>
-      {groups.map((g,i)=><Fragment>
-      {i===1&&<a href="/blog/" aria-current={path.startsWith("/blog/")?"page":undefined}>动态</a>}
-      <details name="main-menu"><summary class:list={{selected:g.links.some(([,url])=>path.startsWith(url))}}>{g.name}<svg width="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor"/></svg></summary>
-        <div>{g.links.map(([label,url])=><a href={url}>{label}</a>)}</div>
-      </details></Fragment>)}
-    </nav>
-    <div class="a-tools"><ThemeToggle/><a class="a-dark" href={path==='/'?'#join':'/minecraft/#connect'}>加入服务器 ↗</a>
-    <button id="a-toggle" aria-expanded="false" aria-controls="a-links" aria-label="展开导航"><i></i><i></i></button></div>
-  </header>
+<header class="a-nav a-frame">
+  <a href="/" class="a-name"><img src="/nwn-mark.svg" width="28" height="33" alt="" />{site.name}</a>
+  <nav id="a-links" aria-label="主导航">
+    <a href="/minecraft/" aria-current={isCurrent('/minecraft/') ? 'page' : undefined}>MC服务器</a>
+    <a href="/plugins/" aria-current={isCurrent('/plugins/') ? 'page' : undefined}>插件</a>
+    <a href="/services/" aria-current={isCurrent('/services/') ? 'page' : undefined}>定制开发</a>
+    <a href="/security/" aria-current={isCurrent('/security/') ? 'page' : undefined}>NWBBS安全</a>
+    <a href="/blog/" aria-current={isCurrent('/blog/') ? 'page' : undefined}>动态</a>
+    <details name="main-menu">
+      <summary class:list={{selected:group.some(([,url])=>isCurrent(url))}}>更多<svg width="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor"/></svg></summary>
+      <div>{group.map(([label,url])=><a href={url} aria-current={isCurrent(url) ? 'page' : undefined}>{label}</a>)}</div>
+    </details>
+  </nav>
+  <a class="security-quick" href="/security/" aria-current={isCurrent('/security/') ? 'page' : undefined}>NWBBS安全</a>
+  <div class="a-tools"><ThemeToggle/><a class="a-dark field-nav-join" href="/minecraft/#connect">入服指南</a>
+    <button id="a-toggle" type="button" aria-expanded="false" aria-controls="a-links" aria-label="展开导航"><i></i><i></i></button>
+  </div>
+</header>
 
 <script>
- const nav=document.querySelector('.a-nav')!;
- const menu=document.querySelector('#a-toggle')!;
- function close(){
-   menu.setAttribute('aria-expanded','false');
-   nav.querySelectorAll('details').forEach(el=>el.open=false);
+ const nav = document.querySelector<HTMLElement>('.a-nav');
+ const menu = document.querySelector<HTMLButtonElement>('#a-toggle');
+ function setOpen(open: boolean) {
+   menu?.setAttribute('aria-expanded', String(open));
+   menu?.setAttribute('aria-label', open ? '收起导航' : '展开导航');
+   if (!open) nav?.querySelectorAll('details').forEach(el=>el.open = false);
  }
- menu.addEventListener('click',()=>menu.getAttribute('aria-expanded')==='true'?close():menu.setAttribute('aria-expanded','true'));
- document.addEventListener('click',e=>{
-   const target=e.target as HTMLElement;
-   if(!nav.contains(target)||target.closest('a'))close();
+ menu?.addEventListener('click', () => {
+   const open = menu.getAttribute('aria-expanded') !== 'true';
+   setOpen(open);
+   if (open) nav?.querySelector<HTMLElement>('#a-links a')?.focus();
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ document.addEventListener('click', e => {
+   const target = e.target;
+   if (target instanceof Element && (!nav?.contains(target) || target.closest('a'))) setOpen(false);
+ });
+ document.addEventListener('keydown', e => {
+   if (e.key !== 'Escape' || !nav) return;
+   const opened = nav.querySelector('details[open] summary');
+   const mobileOpen = menu?.getAttribute('aria-expanded') === 'true';
+   if (!opened && !mobileOpen) return;
+   setOpen(false);
+   (mobileOpen ? menu : (opened as HTMLElement | null))?.focus();
+ });
 </script>
+
+<style>
+  .security-quick { display: none; }
+  #a-links > a { white-space: nowrap; }
+  @media (min-width: 360px) and (max-width: 800px) {
+    .security-quick { display: inline-flex; align-items: center; min-block-size: 44px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .security-quick:hover { color: var(--orange); }
+    .a-nav:has(#a-toggle[aria-expanded="true"]) .security-quick { visibility: hidden; }
+  }
+  @media (min-width: 801px) and (max-width: 935px) {
+    .a-nav #a-links { gap: 12px; font-size: 14px; }
+    .a-nav .a-name { font-size: 18px; }
+    .a-nav .a-tools { gap: 6px; }
+    .a-nav .field-nav-join { padding-inline: 12px; }
+  }
+</style>

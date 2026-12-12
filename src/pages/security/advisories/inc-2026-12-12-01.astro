@@ -1,0 +1,19 @@
+---
+import { advisoryPath, securityReports } from '../../../data/security-reports';
+import { site } from '../../../data/site';
+const bulletin = securityReports.find(report => report.slug === 'yxzx-online-2026-12-13');
+if (!bulletin) throw Error('Missing public advisory');
+const next = advisoryPath(bulletin);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex"/>
+    <meta http-equiv="refresh" content={'0;url='+next}/>
+    <link rel="canonical" href={site.url+next}/>
+    <title>前往安全公告</title>
+  </head>
+  <body><p>当前公告请查看<a href={next}>安全团队的公开说明</a>。</p></body>
+</html>

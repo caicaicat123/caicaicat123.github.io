@@ -1,0 +1,52 @@
+/* The paper and prints are static. Only the browser's native scroll moves the page. */
+html { scroll-behavior: auto; }
+body.site-redesign {
+  /* Palette responds as one change instead of bleeding between two themes. */
+  transition: none;
+  --display: "NWN Serif Display","Noto Serif SC","Songti SC","SimSun","STSong",serif;
+}
+body.site-redesign :is(a,button,summary),
+body.site-redesign .a-frame :is(a,button,summary) { transition: none; }
+body.site-redesign .a-frame :is(.a-dark, button.btn):hover,
+body.site-redesign main a.card:hover,
+body.site-redesign .services-project:hover { transform: none; }
+body.site-redesign .a-pair a:hover img { transform: none; }
+body.site-redesign .a-pair img { transition: none; }
+body.site-redesign .site-hero__copy,
+body.site-redesign .services-hero__line > span,
+body.site-redesign .services-hero :is(.section-label,.services-hero__description,.services-actions,.services-hero__note),
+body.site-redesign .services-hero :is(.services-hero__note)::before,
+body.site-redesign :is(.a-head,.a-object,.status-dot,[data-service-reveal]) {
+  animation: none;
+}
+body.site-redesign .a-head { opacity: 1; transform: none; }
+body.site-redesign .woodcut {
+  aspect-ratio: 3;
+  mix-blend-mode: normal;
+  overflow: clip;
+}
+body.site-redesign .woodcut .valley-print {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3;
+  object-fit: contain;
+  background: none;
+}
+body.site-redesign :is(.a-photo,.mc-field__print img,.field-plugin-prints img,.site-hero__art,.plugin-art,.workbench>img) {
+  mix-blend-mode: normal;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html, html *, html *::before, html *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body.page-about main .max-w-reading::before { content: none; }
+body.site-redesign .field-about-print { width: 100%; margin: 0 auto clamp(22px,3.5vw,46px); }
+
+body.site-redesign .atelier h1 em { display: inline-block; line-height: 1.24em; }
+body.site-redesign .atelier h1 em svg { top: 1.04em; bottom: auto; }

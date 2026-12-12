@@ -1,0 +1,77 @@
+/* Short, local movement. The title, print slot and every page entry stay in layout. */
+:root {
+  --motion-settle: ease-in-out;
+  --motion-interface: 280ms;
+}
+@keyframes nwn-ink-draw {
+  from { transform: rotate(-1deg) scaleX(.16); opacity: .48; }
+  to { transform: rotate(-1deg) scaleX(1); opacity: 1; }
+}
+@keyframes nwn-small-arrival {
+  from { transform: translateY(4px); opacity: .92; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes nwn-menu-open {
+  from { transform: translateY(-5px); }
+  to { transform: translateY(0); }
+}
+@keyframes nwn-print-arrive {
+  from { opacity: .94; }
+  to { opacity: 1; }
+}
+body.site-redesign .woodcut .valley-print {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+body.site-redesign .woodcut .valley-print[data-outgoing] { z-index: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  body.site-redesign .atelier h1 em svg {
+    transform-origin: left center;
+    animation: nwn-ink-draw 920ms var(--motion-settle) 40ms backwards;
+  }
+  body.site-redesign .atelier .a-head > p {
+    animation: nwn-small-arrival 660ms var(--motion-settle) 105ms backwards;
+  }
+  body.site-redesign .atelier .field-hero-actions {
+    animation: nwn-small-arrival 620ms var(--motion-settle) 195ms backwards;
+  }
+  body.site-redesign:not(.home-v2) main > section:first-child :is(.mc-field__summary,.site-hero__copy > p:not(.section-label)),
+  body.site-redesign:not(.home-v2) main > :is(.plugin-lead,.status-shell) > p {
+    animation: nwn-small-arrival 650ms var(--motion-settle) 70ms backwards;
+  }
+  body.site-redesign .woodcut .valley-print[data-entry] {
+    animation: nwn-print-arrive 660ms var(--motion-settle) backwards;
+  }
+  body.site-redesign .a-nav details[open] > div {
+    animation: nwn-menu-open var(--motion-interface) var(--motion-settle);
+  }
+  body.site-redesign :is(.field-link,.a-pair a) :is(span[aria-hidden=true],h3 > span) {
+    display: inline-block;
+    transition: transform var(--motion-interface) var(--motion-settle);
+  }
+  body.site-redesign :is(.field-link,.a-pair a):is(:hover,:focus-visible) :is(span[aria-hidden=true],h3 > span) {
+    transform: translate(3px,-1px);
+  }
+  body.site-redesign main .btn {
+    transition: transform 180ms var(--motion-settle);
+  }
+  body.site-redesign main .btn:active {
+    transform: scale(.985) !important;
+  }
+  @media (max-width: 800px) {
+    body.site-redesign .a-nav:has(#a-toggle[aria-expanded=true]) #a-links {
+      animation: nwn-menu-open var(--motion-interface) var(--motion-settle);
+    }
+  }
+}
+
+/* Keep the existing plugin cards in place: only their decoded print and arrow move. */
+@media (prefers-reduced-motion: no-preference) {
+  body.site-redesign .a-pair .a-photo img { transition: transform 620ms var(--motion-settle); }
+  body.site-redesign .atelier .a-pair a h3 > span { transition-duration: 460ms; }
+  body.site-redesign .a-pair a:focus-visible .a-photo img[data-ready] { transform: scale(1.013); }
+  @media (hover: hover) and (pointer: fine) {
+    body.site-redesign .a-pair a:hover .a-photo img[data-ready] { transform: scale(1.013); }
+  }
+}

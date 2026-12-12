@@ -1,32 +1,27 @@
-/** 发展路线图。 */
-
+/** Parallel workstreams. Status columns distinguish known work from future direction. */
 export const roadmap = [
   {
-    phase: '阶段一',
-    period: '2023 年 6 月 21 日',
-    title: '服务器开起来',
-    status: 'done',
-    items: ['Java 版插件生存服上线', '社区群建立', '世界长期运营'],
+    title: 'MC服务器运营',
+    href: '/minecraft/',
+    label: '查看服务器',
+    delivered: '新世界服务器于 2023 年 6 月 21 日开服，建立了玩家社区。',
+    ongoing: '维护生存世界，整理服务器玩法说明与入服指引。',
+    next: '根据玩家反馈改善新人引导，结合实际运行数据逐项优化体验。',
   },
   {
-    phase: '阶段二',
-    period: '2026 Q3–Q4',
-    title: '把门立起来',
-    status: 'in-progress',
-    items: ['官网上线与域名解析', '服务器信息与规则公开', '官网改版与内容整理'],
+    title: '插件与技术文档',
+    href: '/plugins/',
+    label: '查看插件',
+    delivered: 'NWNDungeon 与 TheGhost 已开源，提供安装、配置和使用说明。',
+    ongoing: '维护插件、核对兼容性，持续整理版本差异和公开技术文档。',
+    next: '补充常见部署场景的配置样例与排错说明。',
   },
   {
-    phase: '阶段三',
-    period: '待定',
-    title: '钢铁雄心 4 Mod',
-    status: 'planned',
-    items: ['确定 Mod 内容方向', '制定开发计划', '发布第一个版本'],
-  },
-  {
-    phase: '阶段四',
-    period: '待定',
-    title: '再往后的方向',
-    status: 'planned',
-    items: ['暂不预设，先把前面三阶段走完'],
+    title: 'NWBBS 安全团队',
+    href: '/security/',
+    label: '了解安全团队',
+    delivered: '完成首份安全通报的脱敏公开稿。',
+    ongoing: '维护自有项目安全，整理授权审查、修复验证和事件响应的协作方式。',
+    next: '完善私下报告和复核流程，沉淀可公开的防护经验。',
   },
 ] as const;

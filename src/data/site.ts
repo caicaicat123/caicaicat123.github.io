@@ -14,16 +14,14 @@ export const site = {
   nameEn: 'New World Network',
   shortName: 'NWN',
   slogan: '女士，我是亚当。',
-  vision: '一边运营《我的世界》服务器，一边开发《钢铁雄心 4》Mod。',
+  vision: '运营《我的世界》服务器，开发插件，维护社区安全。',
   description:
-    '新世界网络（New World Network，简称 NWN）是一家独立工作室：运营一台 2023 年 6 月 21 日开服的《我的世界》插件生存服「新世界服务器」（NewWorldMC，简称 NWM），同时正在筹备《钢铁雄心 4》Mod 开发。',
+    '新世界网络（New World Network，简称 NWN）是一家独立工作室：运营一台 2023 年 6 月 21 日开服的《我的世界》插件生存服「新世界服务器」（NewWorldMC，简称 NWM），同时开发开源插件，由 NWBBS 安全团队维护自有项目的安全。',
   keywords: [
     'Minecraft',
     '我的世界',
-    '钢铁雄心4',
-    'Hearts of Iron IV',
-    'HOI4',
-    'Mod',
+    'NWBBS 安全团队',
+    '安全通报',
     '游戏开发',
     '游戏服务器',
     '插件',
@@ -66,7 +64,7 @@ export const site = {
 export const nav = [
   { href: '/', label: '首页' },
   { href: '/minecraft/', label: 'Minecraft' },
-  { href: '/mod/', label: '钢铁雄心4' },
+  { href: '/security/', label: '安全团队' },
   { href: '/plugins/', label: 'MC插件' },
   { href: '/services/', label: '定制服务' },
   { href: '/blog/', label: '博客' },
@@ -84,6 +82,6 @@ export const extraNav = [
  * 顶栏一变动页脚就会静默错位，所以这里显式列出来。
  */
 export const footerNav = {
-  main: [nav[0], nav[1], nav[2], nav[3], nav[4]],
-  related: [nav[5], nav[6], extraNav[0], extraNav[1]],
+  main: [nav[0], nav[1], nav[3], nav[4]],
+  related: [nav[5], nav[6], nav[2], extraNav[0], extraNav[1]],
 } as const;

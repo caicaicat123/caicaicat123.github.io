@@ -101,36 +101,3 @@ const repositories: Record<string, string> = {
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const animateIn = (element: HTMLElement, delay = 0, distance = 24, duration = 650) => {
-    if (motionPreference.matches || typeof element.animate !== 'function') return;
-    element.animate([
-      { opacity: 0, transform: `translateY(${distance}px)` },
-      { opacity: 1, transform: 'translateY(0)' },
-    ], { duration, delay, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
-  };
-
-  // 默认内容可见；只有进入视口时才播放一次，不依赖隐藏样式等待脚本。
-  if ('IntersectionObserver' in window && !motionPreference.matches) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const element = entry.target as HTMLElement;
-        animateIn(element, Number(element.dataset.serviceDelay) || 0);
-        observer.unobserve(element);
-      }
-    }, { threshold: .1, rootMargin: '0px 0px -24px 0px' });
-    document.querySelectorAll<HTMLElement>('[data-service-reveal]').forEach((element) => observer.observe(element));
-  }
-
-  const review = document.querySelector<HTMLDetailsElement>('.customer-review__full');
-  review?.addEventListener('toggle', () => {
-    if (review.open) review.querySelectorAll<HTMLElement>('p').forEach((paragraph, index) => animateIn(paragraph, index * 50, 8, 350));
-  });
-
-  motionPreference.addEventListener('change', () => {
-    if (motionPreference.matches) document.querySelector('main')?.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
-  });
-</script>

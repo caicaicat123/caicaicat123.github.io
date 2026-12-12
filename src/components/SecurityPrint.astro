@@ -1,0 +1,59 @@
+---
+/** A static woodcut in the site's field-print palette. No external image request. */
+const pines = [
+  [40,254,.52],[73,257,.83],[101,256,.64],[125,246,.49],[152,242,.58],[178,239,.46],
+  [204,238,.67],[224,239,.37],[244,233,.55],[274,228,.31],
+  [420,198,.49],[444,205,.86],[471,218,.68],[494,233,.46],[535,247,.34],
+] as const;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 330" aria-hidden="true" focusable="false" class="beacon">
+  <defs>
+    <pattern id="burin" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v6" stroke="var(--paper)" stroke-width="1.55"/>
+    </pattern>
+    <pattern id="spray" width="29" height="17" patternUnits="userSpaceOnUse">
+      <path d="m4 6 1-2m9 7 2-4m6 9 1-2M28 2v1M3 15h1" stroke="var(--paper)" stroke-width=".85"/>
+    </pattern>
+    <g id="fir">
+      <path fill="currentColor" d="M-4 1v-17h-23l6-9h-3l10-13h-8l13-18h-6L0-85l14 29H8l13 18h-8l11 13h-4l7 9H4V1z"/>
+      <path fill="url(#burin)" d="M-2-77v20h-10zm0 23v15h-14zm0 19v18h-20z"/>
+    </g>
+  </defs>
+  <circle cx="351" cy="114" r="100" fill="#ef5626"/>
+  <circle cx="351" cy="114" r="100" fill="url(#spray)" opacity=".5"/>
+  <g fill="currentColor">
+    <path d="m90 93 13-2 11 3q9-12 23-12-15 6-22 18zm74-36 10 1 7 4 8-5 8-1-15 11zm41 26 10 2 10-6-9 10z"/>
+  </g>
+  <g fill="var(--distant)">
+    <path d="m9 211 88-60 32 10 58-43 85 54 44-15 62 32 82-66 63 46 44 42-70-17-123 32-159 7-157 4Z"/>
+    <path fill="url(#burin)" d="m9 211 88-60-11 17-13 14 19-8-27 23 122-79-19 29 17-7-55 48 33-13-54 51-52 12zm370-20 81-68-27 42 18-10-40 41Z"/>
+    <path fill="var(--paper)" d="m110 174 77-56 55 35-44-17 12 12-33-13-32 25 17-17zm346-46 4-5 47 35-36-19 7 9z"/>
+  </g>
+  <path fill="var(--middle)" d="m8 220 65-32 77 16 61-41 53 29 52-19 97-11 78 15 80 64-58 17-128-23-271 36Z"/>
+  <path fill="url(#burin)" d="m8 220 65-32 77 16 61-41 53 29 52-19 97-11 78 15 80 64-58 17-128-23-271 36Z"/>
+  <path fill="var(--paper)" d="M0 242q189-50 367-18l144 11 69 15v64H0z"/>
+  <g fill="currentColor" stroke="currentColor" stroke-linejoin="round">
+    <path d="M316 111h68l14 103-90 5z"/>
+    <path fill="var(--paper)" stroke-width="3" d="M326 111h50l13 98-76 9z"/>
+    <path d="M359 112h18l12 97-29 6z"/>
+    <path fill="url(#burin)" stroke="none" d="M364 117h10l12 92-22 3z"/>
+    <path d="M309 100h85v12h-85zM322 60h58v40h-58z"/>
+    <path fill="var(--paper)" d="M327 65h17v31h-17zm20 0h13v31h-13zm17 0h11v31h-11z"/>
+    <path d="m312 59 38-22 40 22 2 4h-83zM351 22v18" stroke-width="3"/>
+    <path stroke="var(--paper)" stroke-width="1.8" d="m322 56 25-15-14 15h10l6-13m-35 64h74"/>
+    <path fill="none" d="M310 104V85h11m58 0h13v18m-76-18v19m70-19v19M333 133v16m9 20v15" stroke-width="3"/>
+  </g>
+  <path d="m309 71-104-7 104 14zm0 9-93 16 93-9zm85-7 83-21-83 28zm0 11 101 2-101 5z" fill="var(--sunbeam)"/>
+  {pines.map(([x,y,s])=><use href="#fir" transform={'translate('+x+' '+y+') scale('+s+')'}/>)}
+  <path fill="currentColor" d="m7 245 51-12 53 5 67-13 49 12-84 5-22 11-64 4zm176 18 62-18 16-24 68-16 25 1 42-17 55 8 66 30 59 32-105-12-27 6-43-11-59 9-73 1z"/>
+  <path fill="var(--moss)" d="m216 251 44-32 66-17 31 3 37-18 53 5 41 20-74-9-59 15-38-5-39 13zm173-35 44-5 57 14-17 4-32-10z"/>
+  <path fill="url(#burin)" d="m254 244 24-18 39-11 40 6-81 21zm112-20 47-19 33 1-47 28zm80 6 28 1 33-6 56 30-56-10z"/>
+  <g fill="var(--middle)">
+    <path d="m64 269 182-4-30 6zm157 12 103-7 73 4-42 4zm41-17 105-7 96 5-76 2zm138 8 143-10-33 9zM90 289l98-11 17 9zm168 20 108-7 67 3zM8 280l60-3-11 3zm339 11 127-7 25 5zm-150 7 107-9-16 7z"/>
+  </g>
+  <path d="m324 268 47-2-17 4zm-7 6 29-2 43 2zm-11 11 71-4-13 5zm29 12 41-5-10 4zm-38 18 53-4-7 4z" fill="#ef5626"/>
+</svg>
+<style>
+  .beacon { display: block; width: 100%; color: #143847; --distant: #88afbd; --middle: #39738a; --moss: #839753; --sunbeam: #f4c75d; }
+  :global([data-theme="dark"]) .beacon { color: #e0e0c6; --distant: #4c7380; --middle: #6198a9; --moss: #9cae74; --sunbeam: #f2ca72; }
+</style>

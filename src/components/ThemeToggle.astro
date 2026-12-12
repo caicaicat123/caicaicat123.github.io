@@ -38,24 +38,88 @@ const label = '切换深色 / 浅色主题';
 </button>
 
 <script>
+  import { decodePrint, FIELD_PRINT_NARROW, type PrintTheme } from '../utils/field-print';
   const toggle = document.getElementById('theme-toggle');
+  const root = document.documentElement;
+  const figure = document.querySelector<HTMLElement>('[data-field-print]');
+  const sizing = window.matchMedia(FIELD_PRINT_NARROW);
+  let intent: PrintTheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+  let revision = 0;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let clearFade: (() => void) | undefined;
+  let shown: HTMLImageElement | undefined;
 
-  function applyTheme(theme: 'light' | 'dark') {
-    document.documentElement.setAttribute('data-theme', theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f9f5eb' : '#182325');
+  function commitTheme(theme: PrintTheme) {
+    root.setAttribute('data-theme', theme);
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f9f5eb' : '#182325');
   }
 
-  if (toggle) {
-    toggle.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'light' ? 'dark' : 'light';
-      applyTheme(next);
+  function placePrint(image: HTMLImageElement, animate: boolean) {
+    if (!figure || image === shown) return;
+    clearFade?.();
+    const previous = shown;
+    shown = image;
+    image.removeAttribute("data-outgoing");
+    image.removeAttribute("data-entry");
+    if (!previous) {
+      if (!reduced.matches) image.dataset.entry = "true";
+      figure.prepend(image);
+      return;
+    }
+    figure.prepend(image);
+    if (!animate || reduced.matches) {
+      previous.remove();
+      return;
+    }
+    previous.dataset.outgoing = "true";
+    /* Keep the lower print opaque at the start so the two alpha layers never dip to bare paper. */
+    const options: KeyframeAnimationOptions = { duration: 790, easing: "ease-in-out", fill: "both" };
+    const incoming = image.animate([{ opacity: 0 }, { opacity: 1 }], options);
+    const leaving = previous.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, delay: 705, duration: 155 });
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      previous.remove();
+      incoming.cancel();
+      leaving.cancel();
+      if (clearFade === finish) clearFade = undefined;
+    };
+    clearFade = finish;
+    void Promise.allSettled([incoming.finished, leaving.finished]).then(finish);
+  }
+
+  reduced.addEventListener("change", () => { if (reduced.matches) clearFade?.(); });
+
+  async function present(next: PrintTheme, remember: boolean) {
+    const token = ++revision;
+    commitTheme(next);
+    if (remember) { try { localStorage.setItem('nwn-theme', next); } catch { /* 隐私模式不支持持久化。 */ } }
+    /* The palette responds immediately. The last decoded print stays mounted until its replacement is ready to blend. */
+    if (figure) {
       try {
-        localStorage.setItem('nwn-theme', next);
-      } catch {
-        /* 隐私模式下 localStorage 可能不可用，忽略即可 */
-      }
-    });
+        const image = await decodePrint(next, sizing.matches);
+        if (token !== revision) return;
+        placePrint(image, remember);
+      } catch { /* 离线或插图损坏，继续显示当前插图，主题开关仍然可用。 */ }
+    }
   }
+
+  if (figure) {
+    const firstPrint = present(intent, false);
+    sizing.addEventListener('change', () => { void present(intent, false); });
+    const warm = () => {
+      const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      if (network?.saveData || network?.effectiveType === 'slow-2g' || network?.effectiveType === '2g') return;
+      const run = () => { void decodePrint(intent === 'light' ? 'dark' : 'light', sizing.matches, 'low').catch(() => {}); };
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 2000 });
+      else window.setTimeout(run, 1300);
+    };
+    void firstPrint.then(() => { window.setTimeout(warm, 650); });
+  }
+
+  toggle?.addEventListener('click', () => {
+    intent = intent === 'dark' ? 'light' : 'dark';
+    void present(intent, true);
+  });
 </script>

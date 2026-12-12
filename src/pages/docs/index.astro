@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const docs = [
+  {
+    type: '本站',
+    title: 'NWNDungeon 使用与配置',
+    detail: '安装、指令、权限节点、新版副本配置与 MythicMobs 接入。',
+    href: '/plugins/dungeon/',
+    label: '查看文档',
+  },
+  {
+    type: 'GitHub',
+    title: 'TheGhost 使用指南',
+    detail: '插件部署、模型服务商设置、指令与使用说明。前往项目的公开 README。',
+    href: 'https://github.com/caicaicat123/theghost#readme',
+    label: '查看 README',
+  },
+] as const;
+---
+<BaseLayout title="文档" description="新世界网络文档目录，汇集 NWNDungeon、TheGhost 技术文档及 NWBBS 安全团队的脱敏安全通报。">
+  <div class="a-frame reading">
+    <section class="reading-lead" aria-labelledby="docs-title">
+      <div>
+        <p class="section-label">新世界网络</p>
+        <h1 id="docs-title">文档</h1>
+        <p class="intro">在这里查阅产品的使用与配置说明，或查看 NWBBS 安全团队的报告。</p>
+      </div>
+      <nav aria-label="文档目录" class="jump">
+        <a href="#technical-docs">技术文档 <span aria-hidden="true">↓</span></a>
+        <a href="#security-reports">安全报告 <span aria-hidden="true">↓</span></a>
+      </nav>
+    </section>
+    <section id="technical-docs" class="reading-section" aria-labelledby="technical-title">
+      <header><p class="folio">01 / GUIDES</p><h2 id="technical-title" data-motion="static">技术文档</h2></header>
+      <ul class="entries">
+        {docs.map(({type,title,detail,href,label}) => <li>
+          <div><p class="kind">{type}</p><h3>{title}</h3><p>{detail}</p></div>
+          <a href={href} aria-label={title + '：' + label}>{label} <span aria-hidden="true">↗</span></a>
+        </li>)}
+      </ul>
+    </section>
+    <section id="security-reports" class="reading-section" aria-labelledby="reports-title">
+      <header><p class="folio">02 / ADVISORIES</p><h2 id="reports-title" data-motion="static">安全报告</h2></header>
+      <div class="index-entry"><div><h3>NWBBS 安全公告</h3><p>在公告索引集中查阅发布日期、核实状态和报告版本。</p></div><a href="/security/advisories/">进入公告索引 <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .reading { color: var(--ink); margin-bottom: var(--field-space); }
+  .reading-lead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 38px; padding-block: var(--field-space) clamp(28px,4vw,55px); }
+  .reading .intro { color: var(--muted); font-size: clamp(16px,1.3vw,20px); margin-top: 12px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px 25px; }
+  .jump a, .entries a, .index-entry a { display: inline-flex; align-items: center; width: fit-content; min-height: 44px; gap: .55em; white-space: nowrap; font-weight: 600; }
+  .jump a:hover, .entries a:hover, .index-entry a:hover { color: var(--orange); text-decoration: underline; text-underline-offset: .24em; }
+  .reading-section { display: grid; grid-template-columns: minmax(0,.64fr) minmax(0,1.36fr); gap: clamp(20px,5vw,80px); border-top: 1px solid var(--field-line); padding-block: clamp(28px,3.6vw,52px); }
+  .reading-section h2 { font-size: clamp(28px,3vw,44px); margin-block: .2em; }
+  .folio { color: var(--orange); font: 600 .82rem/1.45 var(--font-mono); letter-spacing: .05em; }
+  .archive-note, .kind { color: var(--muted); font-size: .86rem; }
+  .entries li, .index-entry { display: grid; grid-template-columns: minmax(0,1fr) max-content; align-items: center; gap: 6px clamp(15px,3vw,32px); padding-block: 22px; }
+  .entries li:first-child, .index-entry { padding-top: 0; }
+  .entries li + li { border-top: 1px solid var(--rule); }
+  :is(.entries, .index-entry) h3 { font-size: clamp(20px,1.9vw,29px); margin: .24em 0 .3em; }
+  :is(.entries, .index-entry) h3 + p { color: var(--muted); line-height: 1.75; }
+  @media(max-width: 680px) {
+    .reading-section { grid-template-columns: 1fr; }
+    .entries li, .index-entry { grid-template-columns: 1fr; }
+  }
+</style>

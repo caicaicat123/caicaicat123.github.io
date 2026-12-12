@@ -41,8 +41,6 @@ body.page-minecraft main .band ol .card,body.page-plugins main .band li.card{
  border-width:1px 0 0;border-radius:0;padding-inline:0;background:none;border-top-color:var(--color-line-2)
 }
 body.page-minecraft main .band ol h3{font-size:22px}
-body.page-mod main .site-hero__copy h1{font-size:clamp(34px,3.7vw,59px);text-wrap:balance}
-body.page-mod main dl dd{font-family:var(--display)}
 body.page-plugins .site-hero--plugins{background:none}
 body.page-plugins .site-hero--plugins>.max-w-6xl{padding-bottom:38px;grid-template-columns:2fr 3fr}
 body.page-plugins .site-hero--plugins+section{padding-top:16px}
@@ -109,5 +107,5 @@ body .a-nav .a-dark:focus-visible{outline:2px solid var(--orange)}
 body.page-plugins.site-redesign main article.card:has(.plugin-art){border:none;padding:0;background:none}
 body.page-blog.site-redesign main .stories article.card{background:none;padding:30px 0;border-width:0 0 1px;border-radius:0}
 body.page-minecraft.site-redesign main .site-facts{border-width:1px 0 0;border-radius:0;background:none}
-body.page-minecraft.site-redesign main .band ol .card,body.page-plugins.site-redesign main .band li.card,body.page-mod.site-redesign main dl .card{border-width:1px 0 0;border-radius:0;background:transparent}
+body.page-minecraft.site-redesign main .band ol .card,body.page-plugins.site-redesign main .band li.card{border-width:1px 0 0;border-radius:0;background:transparent}
 body.page-plugins main .doc-body :not(pre)>code{white-space:normal;overflow-wrap:anywhere;word-break:break-all}

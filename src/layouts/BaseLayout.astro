@@ -2,12 +2,18 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
+import { FIELD_PRINTS, FIELD_PRINT_NARROW } from '../utils/field-print';
+import displayParts from '../data/display-font.json';
 import '../styles/global.css';
 import '../styles/horizon.css';
 import '../styles/site.css';
 import '../styles/atelier.css';
 import '../styles/paper.css';
 import '../styles/edition.css';
+import '../styles/field.css';
+import '../styles/display-font.css';
+import '../styles/settled.css';
+import '../styles/motion.css';
 
 interface Props {
   title: string;
@@ -44,13 +50,18 @@ const SECTION_NAMES: Record<string, string> = {
   plugins: 'MC插件',
   services: '定制服务',
   minecraft: 'Minecraft',
-  mod: '钢铁雄心4',
+  security: '安全团队',
+  advisories: '安全公告',
+  docs: '文档',
   about: '关于',
   contact: '联系',
   roadmap: '路线图',
   privacy: '隐私政策',
 };
 const segments = Astro.url.pathname.split('/').filter(Boolean);
+const printPreload = isHome || segments[0] === 'about';
+const topText = site.name + (isHome ? '新世界，从这里开始。' : segments[0] === 'minecraft' ? site.server.name : segments[0] === 'plugins' ? '自研插件' : segments[0] === 'status' ? '服务状态' : segments[0] === 'security' ? (segments.length>1 ? title : '安全团队') : segments[0] === 'docs' ? '文档' : segments[0] === 'roadmap' ? '发展路线图' : '');
+const displayPreloads = displayParts.filter(part => [...part.chars].some(ch => topText.includes(ch)));
 const breadcrumb =
   segments.length > 0
     ? {
@@ -87,7 +98,8 @@ const breadcrumb =
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#f9f5eb" />
 
-    <script is:inline>
+    {displayPreloads.map(part => <link rel="preload" href={part.url} as="font" type="font/woff2" crossorigin="anonymous" />)}
+    <script is:inline define:vars={{ printPreload, FIELD_PRINTS, FIELD_PRINT_NARROW }}>
       // 在首屏渲染前定好主题，避免深浅色闪一下。
       // 默认宣纸（浅色）是明确的设计基准：只有用户手动切过才沿用记忆值，
       // 刻意不读系统偏好 —— 第一次来的访客看到的一定是宣纸。
@@ -102,6 +114,14 @@ const breadcrumb =
           /* localStorage 不可用时按默认宣纸（浅色） */
         }
         document.documentElement.setAttribute('data-theme', theme);
+        if (printPreload) {
+          var image = document.createElement('link');
+          image.rel = 'preload';
+          image.as = 'image';
+          image.fetchPriority = 'low';
+          image.href = FIELD_PRINTS[theme][window.matchMedia(FIELD_PRINT_NARROW).matches ? 'small' : 'wide'];
+          document.head.appendChild(image);
+        }
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'light' ? '#f9f5eb' : '#182325');
       })();
@@ -154,18 +174,10 @@ const breadcrumb =
         ],
       })}
     />
-    <link rel="stylesheet" href="/fonts/noto-serif-sc-700.css" />
     <slot name="head" />
   </head>
 
-  <body id="top" class:list={['flex min-h-screen flex-col site-redesign', isHome && 'home-v2', minecraftHome && 'minecraft-home', !isHome && `page-${segments[0] ?? 'other'}`]}>
-    <!-- 背景层：两层水墨晕染（首屏另有 56px 网格） -->
-    <div class="bg" aria-hidden="true">
-      {isHome && <div class="bg-grid"></div>}
-      <div class="bg-orb bg-orb-1"></div>
-      <div class="bg-orb bg-orb-2"></div>
-    </div>
-
+  <body id="top" tabindex="-1" class:list={['flex min-h-screen flex-col site-redesign', isHome && 'home-v2', minecraftHome && 'minecraft-home', !isHome && `page-${segments[0] ?? 'other'}`]}>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-primary"
@@ -179,3 +191,7 @@ const breadcrumb =
     <Footer />
   </body>
 </html>
+
+<script>
+  import "../utils/section-motion";
+</script>

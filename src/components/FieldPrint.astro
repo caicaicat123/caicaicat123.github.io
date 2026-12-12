@@ -1,0 +1,8 @@
+---
+import { FIELD_PRINTS, FIELD_PRINT_ALT } from '../utils/field-print';
+interface Props { class?: string; }
+const { class: extra } = Astro.props;
+---
+<figure class:list={['woodcut', extra]} data-field-print>
+  <noscript><img class="valley-print" src={FIELD_PRINTS.light.wide} srcset={FIELD_PRINTS.light.small + ' 770w, ' + FIELD_PRINTS.light.wide + ' 1440w'} sizes="(max-width: 800px) 90vw, 1160px" width="1440" height="480" alt={FIELD_PRINT_ALT} fetchpriority="high" /></noscript>
+</figure>

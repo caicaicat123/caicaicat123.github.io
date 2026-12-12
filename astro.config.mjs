@@ -57,6 +57,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      filter: page => !new URL(page).pathname.startsWith("/security/advisories/inc-2026-12-12-01/"),
       serialize(item) {
         const value = lastmod.get(new URL(item.url).pathname);
         return value ? { ...item, lastmod: value } : item;
@@ -68,9 +69,9 @@ export default defineConfig({
   build: {
     inlineStylesheets: 'always',
   },
-  // 静态站导航预取：悬停即取，成本近零。
+  // 保留显式预取支持；不在悬停时抢占首屏资源。
   prefetch: {
-    prefetchAll: true,
+    prefetchAll: false,
     defaultStrategy: 'hover',
   },
   // 根目录的 vite 与 astro 内嵌的 vite 是两个副本，Plugin 类型互不兼容 ——

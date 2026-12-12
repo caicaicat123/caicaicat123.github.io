@@ -1,0 +1,14 @@
+---
+import CopyButton from './CopyButton.astro';
+interface Props {
+  address: string;
+  id?: string;
+  home?: boolean;
+}
+const { address, id = 'server-ip', home = false } = Astro.props;
+---
+<div class:list={['connect-address', home && 'connect-address--home']}>
+  <label for={id} class="sr-only">Minecraft 服务器地址</label>
+  <input id={id} type="text" value={address} readonly spellcheck="false" inputmode="none" />
+  <CopyButton value={address} label={home ? '复制服务器地址' : '复制地址'} inputId={id} />
+</div>

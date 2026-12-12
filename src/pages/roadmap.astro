@@ -1,35 +1,68 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import RoadmapItem from '../components/RoadmapItem.astro';
-import SectionHeading from '../components/SectionHeading.astro';
 import { roadmap } from '../data/roadmap';
+const milestones = [['delivered','已交付'],['ongoing','进行中'],['next','下一步']] as const;
 ---
-
 <BaseLayout
   title="路线图"
-  description="新世界网络的发展路线图：从新世界服务器开放，到钢铁雄心 4 Mod 开发。"
+  description="新世界网络的发展路线图：MC服务器运营、插件与技术文档、NWBBS 安全团队三条工作线并行推进。"
 >
-  <section class="mx-auto max-w-6xl px-4 py-14">
-    <div class="max-w-reading">
-    <SectionHeading
-      as="h1"
-      eyebrow="发展规划"
-      title="发展路线图"
-      desc="时间点会随实际情况调整，改动会在技术日志里说明。"
-    />
-    <div class="mt-4">
-      {
-        roadmap.map((item) => (
-          <RoadmapItem
-            phase={item.phase}
-            period={item.period}
-            title={item.title}
-            status={item.status}
-            items={item.items}
-          />
-        ))
-      }
+  <div class="a-frame plan">
+    <section class="plan-intro" aria-labelledby="plan-title">
+      <div>
+        <p class="section-label">新世界网络</p>
+        <h1 id="plan-title">发展路线图</h1>
+        <p class="lead">服务器运营、插件维护与安全工作同时推进，不分先后阶段。</p>
+      </div>
+      <p class="reading-note">每条工作线单独更新。<br/>「下一步」是方向，不是发布日期。</p>
+    </section>
+    <div class="plan-board" aria-label="三条并行工作线">
+      <div class="board-legend" aria-hidden="true">
+        <span>工作线</span><span>已交付</span><span>进行中</span><span>下一步</span>
+      </div>
+      {roadmap.map((line, i) => <article class="lane" aria-labelledby={'lane-'+i}>
+        <header>
+          <h2 id={'lane-'+i} data-motion="static">{line.title}</h2>
+          <a href={line.href}>{line.label} <span aria-hidden="true">↗</span></a>
+        </header>
+        <dl>
+          {milestones.map(([key,label]) => <div data-step={key}>
+            <dt>{label}</dt><dd>{line[key]}</dd>
+          </div>)}
+        </dl>
+      </article>)}
     </div>
-    </div>
-  </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .plan { color: var(--ink); margin-bottom: var(--field-space); }
+  .plan-intro { padding-block: var(--field-space) clamp(30px,4.2vw,58px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 30px; }
+  .lead { color: var(--muted); font-size: clamp(16px,1.35vw,20px); margin-top: 12px; text-wrap: pretty; }
+  .reading-note { border-left: 2px solid var(--orange); padding-inline-start: 1em; color: var(--muted); font-size: .91rem; }
+  .plan-board { border-block: 1px solid var(--field-line); }
+  .board-legend, .lane { display: grid; grid-template-columns: minmax(0,1.06fr) repeat(3,minmax(0,1fr)); }
+  .board-legend { border-bottom: 1px solid var(--field-line); color: var(--muted); font-size: .85rem; padding-block: 13px; }
+  .board-legend > span:not(:first-child) { padding-inline: clamp(12px,2vw,26px); }
+  .board-legend > span:nth-child(3) { color: var(--orange); font-weight: 700; }
+  .lane { min-width: 0; padding-block: clamp(22px,3.1vw,42px); }
+  .lane + .lane { border-top: 1px solid var(--field-line); }
+  .lane header { min-width: 0; padding-right: 18px; }
+  .lane h2 { font-size: clamp(22px,2.2vw,34px); text-wrap: balance; }
+  .lane header a { display: inline-flex; align-items: center; min-height: 44px; gap: .5em; font-weight: 600; font-size: .9rem; }
+  .lane header a:hover { color: var(--orange); text-decoration: underline; text-underline-offset: .24em; }
+  .lane dl { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .lane dl > div { padding-inline: clamp(12px,2vw,26px); border-left: 1px solid var(--rule); }
+  .lane dd { color: var(--muted); line-height: 1.78; font-size: clamp(14px,1.12vw,16px); }
+  .lane dt { clip: rect(0,0,0,0); clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; position: absolute; white-space: nowrap; }
+  .lane dl [data-step="ongoing"] { border-left-color: var(--orange); }
+  @media(max-width: 770px) {
+    .board-legend { display: none; }
+    .lane, .lane dl { display: block; }
+    .lane header { margin-bottom: 6px; }
+    .lane dl > div { position: relative; padding: 11px 0 11px 14px; }
+    .lane dt { clip: auto; clip-path: none; width: auto; height: auto; position: static; font-size: .79rem; font-weight: 700; color: var(--muted); }
+    .lane :is(dt,dd) { margin-block: 3px; }
+    .lane [data-step="ongoing"] dt { color: var(--orange); }
+  }
+</style>

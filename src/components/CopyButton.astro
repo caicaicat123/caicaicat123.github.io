@@ -1,92 +1,66 @@
 ---
 import { isPlaceholder } from '../data/site';
-
 interface Props {
   value: string;
   label?: string;
   tone?: 'primary' | 'ghost';
+  inputId?: string;
 }
-
-const { value, label = '复制', tone = 'primary' } = Astro.props;
-const configured = !isPlaceholder(value);
-
-const toneClass =
-  tone === 'primary'
-    ? 'btn btn-accent btn-sm'
-    : 'btn btn-standard btn-sm';
+const { value, label = '复制', tone = 'primary', inputId } = Astro.props;
+const toneClass = tone === 'primary' ? 'btn btn-accent' : 'btn btn-standard';
 ---
-
-{
-  configured ? (
-    <button
-      type="button"
-      class={toneClass}
-      data-copy={value}
-      aria-label={`${label}：${value}`}
-    >
+{!isPlaceholder(value) ? (
+  <span class="copy-control">
+    <button type="button" class={toneClass} data-copy={value} data-copy-input={inputId} aria-label={`${label}：${value}`}>
       <span data-copy-text>{label}</span>
     </button>
-  ) : (
-    <span class="badge">待填写</span>
-  )
-}
-
-<style>
-  /* 确认时刻：文字与描边一起转竹青，160ms 缓慢过渡（比别处的 120ms 慢一点）。
-     复制是「操作已成功」的确认 —— 瞬切看不出状态变化。
-     只过渡颜色，不做过场动画：过场动画在 1.6s 后回退时会再演一遍，反而啰嗦。 */
-  [data-copy] {
-    transition: background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-
-  [data-copy][data-copied='true'] {
-    color: var(--jade);
-    border-color: var(--jade-line);
-    background: var(--jade-soft);
-  }
-
-  /* 让文字在切换瞬间不跳动：文案长度接近，用等宽数字与固定内边距兜底 */
-  [data-copy] [data-copy-text] {
-    display: inline-block;
-  }
-</style>
+    <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+  </span>
+) : (
+  <span class="badge">待填写</span>
+)}
 
 <script>
+  const timers = new WeakMap<HTMLButtonElement, number>();
   document.addEventListener('click', async (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const button = target.closest('[data-copy]');
-    if (!(button instanceof HTMLElement)) return;
-
-    const text = button.getAttribute('data-copy');
-    if (!text) return;
-
-    const labelEl = button.querySelector('[data-copy-text]');
-    const original = labelEl ? labelEl.textContent : null;
-
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>('button[data-copy]');
+    const value = button?.dataset.copy;
+    if (!button || !value) return;
+    const label = button.querySelector<HTMLElement>('[data-copy-text]');
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    const input = button.dataset.copyInput && document.getElementById(button.dataset.copyInput);
+    if (!label) return;
+    label.dataset.default ??= label.textContent ?? '复制';
+    window.clearTimeout(timers.get(button));
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'absolute';
-      area.style.left = '-9999px';
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      }
+    } catch { /* 有些浏览器会禁止网页操作剪贴板。 */ }
+    if (!copied) {
+      const manual = input instanceof HTMLInputElement ? input : document.createElement('textarea');
+      if (manual !== input) {
+        manual.value = value;
+        manual.setAttribute('readonly', '');
+        manual.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;pointer-events:none';
+        document.body.append(manual);
+      }
+      manual.focus({ preventScroll: true });
+      manual.select();
+      try { copied = document.execCommand('copy'); } catch { /* fallback unavailable */ }
+      if (manual !== input) manual.remove();
+      if (copied || manual !== input) button.focus({ preventScroll: true });
     }
-
-    if (labelEl) {
-      // 文字先淡出，换成「已复制」再淡入（样式里的 120ms 交叉由 data-copied 驱动）
-      button.setAttribute('data-copied', 'true');
-      labelEl.textContent = '已复制';
-      window.setTimeout(() => {
-        button.removeAttribute('data-copied');
-        labelEl.textContent = original ?? '复制';
-      }, 1600);
-    }
+    button.dataset.copied = String(copied);
+    label.textContent = copied ? '已复制' : '请手动复制';
+    if (status) status.textContent = copied ? (button.dataset.copyInput === 'server-ip' ? '服务器地址已复制' : '已复制到剪贴板') : `未能自动复制，请手动复制 ${value}`;
+    timers.set(button, window.setTimeout(() => {
+      delete button.dataset.copied;
+      label.textContent = label.dataset.default ?? '复制';
+      if (status) status.textContent = '';
+    }, 2400));
   });
 </script>

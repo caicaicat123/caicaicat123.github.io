@@ -1,17 +1,125 @@
 ---
-import { site,footerNav } from '../data/site';
+import { site, footerNav } from '../data/site';
 import { friends } from '../data/friends';
+const footerGroups = [
+  { heading: '产品', links: footerNav.main.filter(link => link.href !== '/') },
+  { heading: '工作室', links: [...footerNav.related, {label:'服务状态',href:'/status/'}] },
+  { heading: '更多', links: [{label:'文档',href:'/docs/'}, {label:'GitHub',href:site.github}, {label:'RSS 订阅',href:'/rss.xml'}, ...friends.map(friend => ({label:friend.name,href:friend.url}))] },
+];
 ---
-  <footer class="a-foot a-frame">
-    <div class="a-columns">
-      <div><a class="a-name" href="/"><img src="/nwn-mark.svg" width="28" height="33" alt="" />{site.name}</a><a href={`mailto:${site.email}`}>{site.email}</a></div>
-      <div><strong>产品</strong>{footerNav.main.filter(n=>n.href!=='/').map(n=><a href={n.href}>{n.label}</a>)}</div>
-      <div><strong>工作室</strong>{footerNav.related.map(n=><a href={n.href}>{n.label}</a>)}<a href="/status/">服务状态</a></div>
-      <div><strong>更多</strong><a href={site.github}>GitHub ↗</a><a href="/rss.xml">RSS 订阅</a>{friends.map(f=><a href={f.url}>{f.name} ↗</a>)}</div>
+<footer class="stamp-footer a-frame">
+  <div class="stamp-footer__directory">
+    <div class="stamp-footer__identity">
+      <a class="a-name" href="/"><img src="/nwn-mark.svg" width="28" height="33" alt="" />{site.name}</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
     </div>
-    <svg viewBox="0 0 1000 90" aria-hidden="true"><text x="0" y="80" textLength="1000" lengthAdjust="spacingAndGlyphs">NEW WORLD NETWORK</text></svg>
-    <div class="a-legal">
-      <div class="a-copyright"><span>{site.name} © {site.startedAt}–{new Date().getFullYear()}</span><a href="/privacy/">隐私政策</a></div>
-      <a href="#top">返回顶部 ↑</a>
-    </div>
-  </footer>
+    <nav aria-label="页脚导航" class="stamp-footer__groups">
+      {footerGroups.map(({heading,links}) => (
+        <div>
+          <h2>{heading}</h2>
+          <ul>
+            {links.map(({label,href}) => (
+              <li><a href={href}>{label}{href.startsWith('https:') && <span aria-hidden="true">↗</span>}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+  <svg class="stamp-footer__imprint" viewBox="0 5 1000 84" aria-hidden="true" focusable="false">
+    <text x="2" y="80" textLength="996" lengthAdjust="spacingAndGlyphs">NEW WORLD NETWORK</text>
+  </svg>
+  <div class="stamp-footer__rail">
+    <span class="stamp-footer__copyright">{site.name} © {site.startedAt}–{new Date().getFullYear()}</span>
+    <a class="stamp-footer__privacy" href="/privacy/">隐私政策</a>
+    <a class="stamp-footer__top" href="#top">返回顶部<span class="stamp-footer__up" aria-hidden="true"></span></a>
+  </div>
+</footer>
+
+<style>
+.stamp-footer {
+  container: stamp / inline-size;
+  --stamp-line: color-mix(in srgb, var(--ink) 24%, var(--paper));
+  padding-block-start: clamp(25px,3vw,46px);
+  border-block-start: 1px solid var(--stamp-line);
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.stamp-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.stamp-footer a:hover {color: var(--orange);text-decoration: underline;text-underline-offset: 4px;}
+.stamp-footer a:focus-visible {outline: 2px solid var(--orange);outline-offset: 3px;border-radius: 3px;}
+.stamp-footer__directory {
+  display: grid;
+  grid-template-columns: minmax(0,1.28fr) minmax(0,3fr);
+  align-items: start;
+  gap: clamp(15px,3.6vw,58px);
+}
+.stamp-footer__identity {display: grid;justify-items: start;min-width: 0;}
+.stamp-footer__identity .a-name {color: var(--ink);min-height: 44px;gap: 8px;}
+.stamp-footer__identity a:last-child {justify-self: start;display: inline-grid;align-items: center;min-height: 44px;overflow-wrap: anywhere;}
+.stamp-footer__groups {display: grid;grid-template-columns: repeat(3,minmax(0,1fr));gap: clamp(12px,2.4vw,38px);}
+.stamp-footer__groups h2 {color: var(--ink);font-size: .9rem;font-weight: 680;margin-block: 12px 5px;}
+.stamp-footer__groups ul {list-style: none;padding: 0;margin: 0;}
+.stamp-footer__groups a {display: inline-block;min-height: 34px;padding: 6px 2px 6px 0;overflow-wrap: anywhere;}
+.stamp-footer__groups a span {margin-inline-start: .35em;white-space: nowrap;}
+.stamp-footer__imprint {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: clamp(18px,2.4vw,38px) clamp(5px,.65vw,11px);
+  fill: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  font: bold 100px Georgia, 'Times New Roman', serif;
+  letter-spacing: -.045em;
+}
+.stamp-footer__rail {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: start;
+  column-gap: 16px;
+  padding-block: 3px clamp(7px,1.6vw,21px);
+  border-block-start: 1px solid var(--stamp-line);
+  font-size: .875rem;
+}
+.stamp-footer__rail > * {
+  align-content: center;
+  min-height: 44px;
+  line-height: 1.5;
+}
+.stamp-footer__up::before {content: "↑";margin-inline-start: .4em;}
+.stamp-footer__copyright { grid-area: 1 / 2; justify-self: center; text-align: center; max-inline-size: 100%; text-wrap: balance; }
+.stamp-footer__privacy { grid-area: 1 / 1; justify-self: start; }
+.stamp-footer__top { grid-area: 1 / 3; justify-self: end; }
+@media(max-width: 800px) {
+  .stamp-footer__directory {grid-template-columns: minmax(0,1fr);gap: 7px;}
+  .stamp-footer__identity {
+    grid-template-columns: minmax(0,auto) minmax(0,1fr);align-items: center;gap: 0 15px;
+  }
+  .stamp-footer__groups {padding-block-start: 8px;border-block-start: 1px solid var(--stamp-line);}
+  .stamp-footer__groups a {min-height: 44px;padding-block: 10px;}
+  .stamp-footer__groups h2 {margin-block: 8px 0;}
+}
+@media(max-width: 460px) {
+  .stamp-footer__identity {grid-template-columns: minmax(0,1fr);gap: 0;}
+  .stamp-footer__identity .a-name + a {font-size: .83rem;min-height: 44px;}
+  .stamp-footer__groups a span {display:none;}
+
+}
+@container stamp (max-width: 34em) {
+  .stamp-footer__rail { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 0; }
+  .stamp-footer__copyright { grid-area: 1 / 1 / 2 / -1; min-height: 38px; }
+  .stamp-footer__privacy { grid-area: 2 / 1; }
+  .stamp-footer__top { grid-area: 2 / 2; }
+}
+@supports not (container-type: inline-size) {
+  @media(max-width: 560px) {
+    .stamp-footer__rail { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 0; }
+    .stamp-footer__copyright { grid-area: 1 / 1 / 2 / -1; min-height: 38px; }
+    .stamp-footer__privacy { grid-area: 2 / 1; }
+    .stamp-footer__top { grid-area: 2 / 2; }
+  }
+}
+</style>

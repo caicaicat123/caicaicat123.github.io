@@ -1,46 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ServerStatus from '../components/ServerStatus.astro';
-import CopyButton from '../components/CopyButton.astro';
+import ConnectionAddress from '../components/ConnectionAddress.astro';
 import { getCollection } from 'astro:content';
 import { plugins } from '../data/plugins';
-import { site } from '../data/site';
+import { isPlaceholder, site } from '../data/site';
 import { customerReview } from '../data/services';
 import { formatDate } from '../utils/format';
+import FieldPrint from '../components/FieldPrint.astro';
 const posts = (await getCollection('blog', ({data})=>!data.draft)).sort((a,b)=>+b.data.pubDate - +a.data.pubDate).slice(0,4);
-const address = site.minecraft.javaIp + ':' + site.minecraft.port;
+const address = isPlaceholder(site.minecraft.port) ? site.minecraft.javaIp : site.minecraft.javaIp + ':' + site.minecraft.port;
 ---
 <BaseLayout title="首页">
   <div class="atelier a-frame">
-    <section class="a-intro">
+    <section id="join" class="a-intro" aria-labelledby="home-title">
       <div class="a-head">
-        <h1><em>新世界<svg viewBox="0 0 250 19" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 13Q96 -5 244 7L249 12Q131 6 7 18Z"/></svg></em>，<br/>从这里开始。</h1>
-        <p>自 2023 年起，和朋友们在 Minecraft 里建造、探索，安一个不会重置的家。</p>
-        <div class="a-cta"><a class="a-dark" href="#join">加入服务器 <span>↗</span></a><a href="#works">探索作品 <span>↓</span></a></div>
+        <h1 id="home-title"><em>新世界<svg viewBox="0 0 250 19" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 13Q96 -5 244 7L249 12Q131 6 7 18Z"/></svg></em>，<br/>从这里开始。</h1>
+        <p>自 {site.startedAt} 年起，一座不重置的 Minecraft 生存世界。</p>
+        <div class="field-hero-actions">
+          <ConnectionAddress address={address} home />
+          <a class="field-link" href="/plugins/">看自研插件 <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <a class="woodcut" href="/minecraft/" aria-label="了解新世界服务器">
-        <span class="valley-print" role="img" aria-label="红围巾旅人在山谷前眺望河对岸的村庄"></span>
-      </a>
+      <FieldPrint />
     </section>
-    <div class="a-live">
-      <a href="/minecraft/#server-status" aria-label="查看服务器实时在线人数和运行详情"><ServerStatus mini/></a>
+    <div class="a-live field-live">
+      <a href="/minecraft/#server-status" aria-label="查看服务器实时在线人数和运行详情"><ServerStatus mini /></a>
       <span>Minecraft Java 版</span>
-      <a href="/status/">服务状态 ↗</a>
+      <a href="/minecraft/#connect">入服指南 <span aria-hidden="true">↗</span></a>
     </div>
-
-    <section id="join" class="a-block a-join">
-      <div><h2>新世界服务器</h2><p>世界不重置，建筑和进度长期保留。<br/>支持 Java 版 1.7 至 26.1，无需正版账号。</p>
-        <a class="a-text" href="/minecraft/">玩法、新手指南与服务器规则 ↗</a></div>
-      <div class="a-ip"><label for="server-ip">多人游戏 → 添加服务器 → 服务器地址</label>
-        <div><input readonly id="server-ip" value={address}/><CopyButton value={address} label="复制地址" /></div>
-      </div>
-    </section>
 
     <section id="works" class="a-block">
       <div class="a-line"><h2>自研插件</h2><a href="/plugins/">所有插件与下载 ↗</a></div>
       <div class="a-pair">
         {plugins.map((p,i)=><a href={i?'/plugins/#theghost':'/plugins/dungeon/'}>
-          <div class="a-photo"><img src={i?'/images/moon.webp':'/images/gate.webp'} width="1536" height="1024" loading="lazy" alt=""/></div>
+          <div class="a-photo"><img src={i?'/images/moon-field-840.webp':'/images/gate-field-840.webp'} width="840" height="560" decoding="async" loading="lazy" alt=""/></div>
           <h3>{p.name} <small>{p.tag}</small><span>↗</span></h3>
           <p>{i?'在聊天里叫它的名字。它会记住最近的对话，偶尔送礼，偶尔捉弄你。':'在野外发现遗迹，和队友进入独立副本，挑战一波波怪物与首领。'}</p>
         </a>)}
@@ -53,6 +47,10 @@ const address = site.minecraft.javaIp + ':' + site.minecraft.port;
         <figcaption><img src={customerReview.avatar} alt="" loading="lazy" width="34" height="34"/>{customerReview.author}<a href="/services/#customer-reviews">完整评价 ↗</a></figcaption>
       </figure>
     </section>
+    <section class="field-project-link" aria-labelledby="security-title">
+      <div><h2 id="security-title">NWBBS 安全团队</h2><p>维护新世界网络自有项目的安全，并为合作伙伴提供经授权的安全防务。</p></div>
+      <a class="field-link" href="/security/">了解安全团队 <span aria-hidden="true">↗</span></a>
+    </section>
     <section class="a-block">
       <div class="a-line"><h2>最新动态</h2><a href="/blog/">所有文章 ↗</a></div>
       <div class="a-news">
@@ -64,3 +62,15 @@ const address = site.minecraft.javaIp + ':' + site.minecraft.port;
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  // Never hide the image while it loads, including when JS or decode() is unavailable.
+  for (const image of document.querySelectorAll<HTMLImageElement>(".a-pair .a-photo img")) {
+    const ready = () => {
+      if (!image.naturalWidth) return;
+      void image.decode().then(() => image.toggleAttribute("data-ready", true)).catch(() => {});
+    };
+    if (image.complete) ready();
+    else image.addEventListener("load", ready, { once: true });
+  }
+</script>

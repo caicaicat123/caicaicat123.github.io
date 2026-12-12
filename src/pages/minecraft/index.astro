@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ServerStatus from '../../components/ServerStatus.astro';
-import CopyButton from '../../components/CopyButton.astro';
+import ConnectionAddress from '../../components/ConnectionAddress.astro';
 import Faq from '../../components/Faq.astro';
 import { isPlaceholder, site } from '../../data/site';
 import { faqs, featureGroups, guideSteps, ruleGroups, serverSummary } from '../../data/minecraft';
@@ -24,7 +24,6 @@ const description = `新世界服务器（NewWorldMC，NWM）是新世界网络�
  */
 const facts = [
   { label: '服务器类型', value: '《我的世界》Java 版 · 生存服（Purpur 服务端）' },
-  { label: '服务器地址', value: address },
   { label: '服务端版本', value: `${version}（Purpur）` },
   { label: '支持的客户端', value: `Java 版 ${clients}` },
   { label: '账号验证', value: mode },
@@ -39,64 +38,44 @@ const facts = [
   title="MC服务器"
   description={description}
 >
-  <!-- 首屏：一句话定位 + 玩法定位，然后是本页唯一的事实表 -->
-  <section class="site-hero site-hero--minecraft border-b border-line">
-    <div class="mx-auto max-w-6xl px-4 py-14">
-      <div class="site-hero__split">
-      <div class="site-hero__copy">
-      <p class="section-label">Minecraft Java Edition</p>
-      <h1 class="text-2xl font-semibold text-strong sm:text-3xl">{site.server.name}</h1>
-      <p class="mt-4 max-w-3xl text-base leading-[1.85] text-muted">{serverSummary}</p>
-      <nav class="mc-index" aria-label="服务器指南">
-        <a class="btn btn-accent" href="#connect">连接信息 ↓</a>
-        <a href="#guide">入服步骤</a><a href="#features">特色玩法</a>
-        <a href="#rules">规则</a><a href="#server-status">运行状态</a>
-      </nav>
-      </div>
-      <img class="site-hero__art" src="/images/village.webp" alt="红围巾旅人走向山间村庄的版画" />
-      </div>
-
-      <div id="connect" class="card site-facts mt-8 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-sm font-semibold text-ink">连接与基本信息</h2>
-          <CopyButton value={address} label="复制地址" tone="ghost" />
+  <section class="site-hero mc-field" aria-labelledby="mc-title">
+    <div class="a-frame">
+      <div class="mc-field__lead">
+        <div>
+          <p class="section-label">Minecraft Java 版</p>
+          <h1 id="mc-title">{site.server.name}</h1>
+          <p class="mc-field__summary">一座不重置的插件生存世界。在这里安家、和玩家做交易，也可以组队下副本。</p>
+          <div id="connect">
+            <ConnectionAddress address={address} />
+            <p class="field-meta">Java {clients}；不要求正版账号，不用装模组。</p>
+          </div>
+          <nav class="mc-index" aria-label="服务器指南">
+            <a href="#guide">入服步骤</a><a href="#features">特色玩法</a>
+            <a href="#rules">服务器规则</a><a href="#server-status">运行状态</a>
+          </nav>
         </div>
-        <dl class="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-          {
-            facts.map((fact) => (
-              <div class="flex gap-3 border-b border-line pb-2.5 last:border-0">
-                <dt class="w-28 shrink-0 text-muted">{fact.label}</dt>
-                <dd class="text-ink">{fact.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
+        <figure class="mc-field__print">
+          <img src="/images/village-field-840.webp" width="840" height="560" fetchpriority="low" alt="红围巾旅人走向山间村庄的版画" />
+        </figure>
       </div>
-    </div>
-  </section>
-
-  <!-- 怎么加入 -->
-  <section id="guide" class="band border-y border-line">
-    <div class="mx-auto max-w-6xl px-4 py-14">
-      <SectionHeading
-        eyebrow="加入方式"
-        title="怎么加入服务器？"
-        desc="在 Java 版客户端中添加本页顶部的服务器地址即可接入；首次进入须注册账号，此后每次进入须登录。以下 12 项按建议顺序排列，涵盖从接入到开始参与玩法。"
-        descAs="p"
-      />
-      <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          guideSteps.map((step, index) => (
-            <li class="card p-5">
-              <span class="label-latin text-xs text-primary">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3 class="mt-3 text-sm font-semibold text-strong">{step.title}</h3>
-              <p class="mt-2 text-base leading-relaxed text-muted">{step.desc}</p>
-            </li>
-          ))
-        }
-      </ol>
+      <section id="guide" class="mc-field__guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">三步入服</h2>
+        <ol class="mc-steps">
+          <li><span aria-hidden="true">01</span><strong>添加服务器</strong><p>打开 Java 版客户端，进入「多人游戏 → 添加服务器」，粘贴上方地址。</p></li>
+          <li><span aria-hidden="true">02</span><strong>注册或登录</strong><p>按游戏内提示设置密码；已注册的玩家用原密码登录。</p></li>
+          <li><span aria-hidden="true">03</span><strong>读新手指南</strong><p>入服后打开指南针菜单，阅读右上角的指南。</p></li>
+        </ol>
+      </section>
+      <details class="field-disclosure">
+        <summary>连接详情与完整新手指南</summary>
+        <p>{serverSummary}</p>
+        <dl class="mc-facts">
+          {facts.map(({label,value})=><div><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+        <ol class="mc-full-guide">
+          {guideSteps.map(step => <li><h3>{step.title}</h3><p>{step.desc}</p></li>)}
+        </ol>
+      </details>
     </div>
   </section>
 

@@ -6,12 +6,12 @@ import { site } from '../data/site';
 
 const channels = [
   {
-    label: '电子邮箱',
+    id: 'email', label: '电子邮箱',
     value: site.email,
     note: '合作、反馈与问题举报都走这个入口。',
   },
   {
-    label: 'QQ 群',
+    id: 'qq', label: 'QQ 群',
     value: site.community.qq,
     note: '玩家与开发者交流的主要阵地，服务器公告也在这里。',
   },
@@ -34,9 +34,9 @@ const channels = [
           <div class="card p-5">
             <div class="flex items-center justify-between gap-3">
               <h2 class="text-sm font-semibold text-strong">{channel.label}</h2>
-              <CopyButton value={channel.value} label="复制" tone="ghost" />
+              <CopyButton value={channel.value} label="复制" tone="ghost" inputId={channel.id} />
             </div>
-            <p class="mt-3 break-all font-mono text-sm text-ink">{channel.value}</p>
+            <input id={channel.id} readonly value={channel.value} aria-label={channel.label} class="mt-2 block w-full rounded border-0 p-0 font-mono text-sm text-ink" />
             <p class="mt-2 text-xs leading-relaxed text-muted">{channel.note}</p>
           </div>
         ))
@@ -63,13 +63,13 @@ const channels = [
         -->
         <h2 class="text-sm font-semibold text-strong">服务器</h2>
         <p class="mt-3 text-sm leading-relaxed text-muted">
-          服务器地址、版本与连接方式见服务器页的速查表。
+          在入服指南复制服务器地址，也可以查看支持的客户端。
         </p>
         <a
-          href="/minecraft/"
+          href="/minecraft/#connect"
           class="mt-4 inline-block text-sm text-primary underline decoration-1 underline-offset-4 transition-opacity hover:opacity-80"
         >
-          打开服务器页
+          打开入服指南
         </a>
       </div>
     </div>

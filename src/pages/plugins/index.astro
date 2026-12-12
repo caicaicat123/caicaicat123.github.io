@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PluginCard from '../../components/PluginCard.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import Faq from '../../components/Faq.astro';
-import { dungeonRelease, pluginFaqs, pluginRequirements, plugins, pluginsSummary, serverPluginCategories } from '../../data/plugins';
+import { dungeonRelease, pluginFaqs, pluginRequirements, plugins, serverPluginCategories } from '../../data/plugins';
 import { site } from '../../data/site';
 
 const description =
@@ -17,18 +17,14 @@ const description =
     逐条重复 —— 已整块删除。**插件页的事实出处就是卡片本身**：
     名称、标识、版本、适用服务端、下载链接都在卡片上，不再另列表格。
   -->
-  <section class="site-hero site-hero--plugins">
-    <div class="mx-auto max-w-6xl px-4 py-14">
-      <p class="section-label">Minecraft Java Edition</p>
-      <h1 class="text-2xl font-semibold text-strong sm:text-3xl">自研插件</h1>
-      <p class="mt-4 max-w-3xl text-base leading-[1.85] text-muted">{pluginsSummary}</p>
-    </div>
+  <section class="a-frame plugin-lead" aria-labelledby="plugins-title">
+    <div><p class="section-label">Minecraft Java 版</p><h1 id="plugins-title">自研插件</h1></div>
+    <p>从新世界服务器走出来的两件作品。MIT 开源。</p>
   </section>
 
-  <!-- 有哪些插件 -->
-  <section class="mx-auto max-w-6xl px-4 py-14">
+  <section class="a-frame plugin-directory">
     <h2 class="sr-only">插件下载</h2>
-    <div class="grid gap-5 md:grid-cols-2">
+    <div class="field-plugin-grid">
       {
         plugins.map((plugin) => (
           <PluginCard
@@ -45,6 +41,11 @@ const description =
       }
     </div>
   </section>
+
+  <div class="a-frame field-plugin-prints" aria-label="自研插件版画">
+    <a href="#nwndungeon" aria-label="查看随机副本下载和文档"><img src="/images/gate-field-840.webp" width="840" height="560" alt="" loading="lazy" /><span>随机副本</span></a>
+    <a href="#theghost" aria-label="查看幽灵下载和文档"><img src="/images/moon-field-840.webp" width="840" height="560" alt="" loading="lazy" /><span>幽灵</span></a>
+  </div>
 
   <!-- 安装要求 -->
   <section class="band border-y border-line">
@@ -141,7 +142,6 @@ const description =
           <a href={site.github} target="_blank" rel="noopener noreferrer" class="btn btn-accent">
             访问 GitHub
           </a>
-          <a href="/mod/" class="btn btn-standard">查看 Mod 计划</a>
           <a href="/minecraft/" class="btn btn-subtle">服务器详情</a>
         </div>
       </div>

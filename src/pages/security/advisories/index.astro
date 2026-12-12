@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { advisoryPath, securityReports } from '../../../data/security-reports';
+---
+<BaseLayout title="安全公告" description="NWBBS 安全团队的公告索引，按编号列出发布日期、核实状态和公告版本。">
+  <div class="a-frame bulletin">
+    <nav class="bulletin-back" aria-label="返回安全团队"><a href="/security/">← <span>返回安全团队</span></a></nav>
+    <section class="bulletin-head" aria-labelledby="bulletin-title">
+      <div>
+        <p class="section-label">NWBBS 安全团队</p>
+        <h1 id="bulletin-title">安全公告</h1>
+        <p>查看已整理的发布日期、核实状态与公告版本。</p>
+      </div>
+      <a class="bulletin-action" href="/security/#report">报告安全问题 <span aria-hidden="true">↗</span></a>
+    </section>
+    <table role="table" aria-label="安全公告列表">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">发布日期</th><th scope="col" role="columnheader">公告</th><th scope="col" role="columnheader">核实状态</th><th scope="col" role="columnheader">版本</th></tr></thead>
+      <tbody role="rowgroup">
+        {securityReports.map((report) => {
+          const latest = report.updates.at(-1);
+          return <tr role="row">
+            <td role="cell"><time class="serial" datetime={report.publicationDate}>{report.publicationDate}</time></td>
+            <th scope="row" role="rowheader"><a class="title-link" href={advisoryPath(report)}>{report.title} <span aria-hidden="true">↗</span></a></th>
+            <td role="cell"><span class="state"><i aria-hidden="true"></i>{report.status}</span></td>
+            <td role="cell">{latest?.label ?? '暂无公开稿'}</td>
+          </tr>;
+        })}
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>
+
+<style>
+  .bulletin { color: var(--ink); margin-bottom: var(--field-space); }
+  .bulletin-back { padding-top: clamp(20px,3vw,44px); }
+  .bulletin-back a, .bulletin-action { display: inline-flex; align-items: center; gap: .65em; min-height: 44px; font-weight: 600; }
+  .bulletin :is(a):hover { color: var(--orange); text-decoration: underline; text-underline-offset: .23em; }
+  .bulletin-head { display: flex; justify-content: space-between; align-items: end; gap: 12px 24px; flex-wrap: wrap; padding-block: clamp(18px,3vw,42px) clamp(22px,4vw,52px); }
+  .bulletin-head h1 + p { color: var(--muted); font-size: clamp(16px,1.3vw,20px); margin-top: 10px; }
+  .bulletin table { width: 100%; text-align: start; border-block: 1px solid var(--field-line); table-layout: fixed; }
+  .bulletin th { text-align: start; }
+  .bulletin thead th { color: var(--muted); font-size: .82rem; padding-block: 12px; border-bottom: 1px solid var(--field-line); }
+  .bulletin thead th:first-child { width: 17%; }
+  .bulletin thead th:nth-child(3) { width: 24%; }
+  .bulletin thead th:last-child { width: 13%; }
+  .bulletin tbody tr + tr > * { border-top: 1px solid var(--rule); }
+  .bulletin tbody tr > * { padding: 18px clamp(6px,1.25vw,20px) 18px 0; }
+  .bulletin .serial { color: var(--orange); font: 600 .82rem/1.5 var(--font-mono); letter-spacing: .04em; white-space: nowrap; }
+  .bulletin .title-link { display: inline-flex; align-items: center; min-height: 44px; column-gap: .45rem; font-weight: 650; font-size: clamp(16px,1.35vw,20px); line-height: 1.55; }
+  .state { display: inline-flex; align-items: center; gap: .52em; font-weight: 550; }
+  .state i { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex: 0 0 auto; }
+  @media (max-width: 835px) {
+    /* Keep table semantics for assistive technology; present each row as a concise familiar list on phones. */
+    .bulletin table, .bulletin tbody { display: block; }
+    .bulletin thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .bulletin tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px 12px; padding: 12px 0 15px; border-top: 1px solid var(--rule); }
+    .bulletin tbody tr:first-child { border-top: 0; }
+    .bulletin tbody tr > * { padding: 0; border: none !important; }
+    .bulletin tbody tr > :first-child, .bulletin tbody tr > :nth-child(2) { grid-column: 1 / -1; }
+    .bulletin tbody tr > :nth-child(n+3) { font-size: .83rem; }
+  }
+</style>

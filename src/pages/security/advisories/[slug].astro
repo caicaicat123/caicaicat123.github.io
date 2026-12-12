@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { securityReports, type Advisory } from '../../../data/security-reports';
+
+export const getStaticPaths = () => securityReports.map((report) => ({ params: { slug: report.slug }, props: { report } }));
+const { report } = Astro.props as { report: Advisory };
+const headingParts = report.headingParts ?? [report.title];
+---
+<BaseLayout title={report.title} description={report.abstract}>
+  <article class="a-frame advisory" aria-labelledby="advisory-title">
+    <nav class="return" aria-label="安全公告目录"><a href="/security/advisories/">← <span>全部安全公告</span></a></nav>
+    <header class="advisory-head">
+      <p class="section-label">NWBBS 安全团队 · 安全公告</p>
+      <h1 id="advisory-title">{headingParts.map((word)=><span class:list={["phrase",word.includes(".")&&"domain"]}>{word}</span>)}</h1>
+      <dl class="meta">
+        <div><dt>发布方</dt><dd><strong>{report.publisher}</strong></dd></div>
+        <div><dt>发布日期</dt><dd><time class="serial" datetime={report.publicationDate}>{report.publicationDate}</time></dd></div>
+        <div><dt>适用站点</dt><dd>{report.affectedSite}</dd></div>
+        <div><dt>核实状态</dt><dd class="state"><i aria-hidden="true"></i>{report.status}</dd></div>
+      </dl>
+    </header>
+
+    <dl class="facts" aria-label="关键信息">
+      <div><dt>核心问题</dt><dd>{report.abstract}</dd></div>
+      <div><dt>影响核实到哪</dt><dd>{report.confirmedScope} <mark>{report.impactBoundary}</mark></dd></div>
+      <div><dt>用户需要做什么</dt><dd>{report.userAction} <a href="/security/#report">报告异常 <span aria-hidden="true">↗</span></a></dd></div>
+    </dl>
+
+    <section class="advisory-section" aria-labelledby="action-title">
+      <header><h2 id="action-title" data-motion="static">处置与核查</h2><p>以下按公开说明区分已采取的措施、推进事项和核查计划。</p></header>
+      <dl class="actions response">
+        {report.response.map(({label,text})=><div><dt>{label}</dt><dd>{text}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="advisory-section" aria-labelledby="timeline-title">
+      <header><h2 id="timeline-title" data-motion="static">事件经过</h2><p>按公告记载的三条记录列示。</p></header>
+      <ol class="timeline">
+        {report.timeline.map(({date,text})=><li><time datetime={date}>{date}</time><p>{text}</p></li>)}
+      </ol>
+    </section>
+
+    <section class="advisory-section" aria-labelledby="version-title">
+      <header><h2 id="version-title" data-motion="static">报告版本</h2><p>公告内容以发布时掌握的信息为准。</p></header>
+      <ol class="editions">
+        {report.updates.map((edition) => <li>
+          <div>
+            <p class="source">{report.publisher}{edition.date && <> · <time datetime={edition.date.value}>{edition.date.display}</time></>}</p>
+            <h3>{edition.label}</h3>
+            <p>{edition.text}</p>
+          </div>
+          {edition.file && <a class="download" href={edition.file} download>下载 PDF <span aria-hidden="true">↓</span></a>}
+        </li>)}
+      </ol>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .advisory { color: var(--ink); margin-bottom: var(--field-space); }
+  .return { padding-top: clamp(17px,2.9vw,42px); color: var(--muted); }
+  .return a, .download { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; font-weight: 600; }
+  .advisory a:hover { color: var(--orange); text-decoration: underline; text-underline-offset: .24em; }
+  .advisory-head { padding-block: clamp(18px,2.8vw,40px) clamp(18px,3vw,40px); }
+  .advisory .advisory-head h1 { font-size: clamp(33px,4.3vw,70px); line-height: 1.26; text-wrap: pretty; }
+  .phrase { display: inline-block; }
+  .phrase.domain { margin-inline: .12em; }
+  .meta, .meta div { display: flex; flex-wrap: wrap; align-items: baseline; }
+  .meta { margin-top: clamp(13px,1.6vw,24px); gap: 9px 30px; }
+  .meta div { gap: 4px 8px; }
+  .meta dt { font-size: .83rem; color: var(--muted); }
+  .meta dd { margin: 0; }
+  .serial { color: var(--orange); font: 600 .86rem/1.5 var(--font-mono); letter-spacing: .06em; }
+  .meta .state { display: inline-flex; align-items: center; gap: .5em; font-weight: 650; }
+  .state i { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+  .facts { border-block: 1px solid var(--field-line); }
+  .facts > div, .advisory-section { display: grid; grid-template-columns: minmax(0,.54fr) minmax(0,1.46fr); align-items: start; gap: 6px clamp(18px,4vw,60px); }
+  .facts > div { padding-block: clamp(17px,2.2vw,30px); }
+  .facts > div + div { border-top: 1px solid var(--rule); }
+  .facts dt { font-weight: 700; font-size: clamp(16px,1.45vw,21px); }
+  .facts dd, .actions li { font-size: clamp(16px,1.14vw,18px); line-height: 1.8; }
+  .facts dd { margin: 0; max-width: 48em; }
+  .facts mark { color: inherit; background: color-mix(in srgb, #efbd38 35%, var(--paper)); padding-inline: .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  :global([data-theme="dark"]) .facts mark { background: color-mix(in srgb, #946b10 53%, var(--paper)); }
+  .facts a { display: inline-block; font-weight: 600; color: var(--orange); text-underline-offset: .24em; text-decoration: underline; }
+  .advisory-section { padding-block: clamp(28px,3.9vw,56px); }
+  .advisory-section + .advisory-section { border-top: 1px solid var(--field-line); }
+  .advisory-section h2 { font-size: clamp(26px,2.6vw,42px); }
+  .advisory-section header p, .editions p { color: var(--muted); margin-top: .5em; }
+  .response, .timeline { display: grid; gap: .9rem; }
+  .response > div, .timeline li { display: grid; grid-template-columns: minmax(7.2rem,.32fr) minmax(0,1.68fr); gap: 3px 12px; padding-bottom: .78em; border-bottom: 1px solid var(--rule); }
+  .response dt { font-weight: 700; }
+  .response dd, .timeline p { color: var(--muted); margin: 0; }
+  .timeline time { font: 600 .82rem/1.95 var(--font-mono); color: var(--orange); }
+  @media (max-width: 480px) { .response > div, .timeline li { grid-template-columns: 1fr; } }
+  .editions li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; border-left: 1px solid var(--field-line); padding: 0 0 3px 16px; }
+  .editions li + li { margin-top: 23px; }
+  .editions h3 { font-size: clamp(21px,1.85vw,29px); }
+  .editions .source, .editions time { font-size: .83rem; margin: 0 0 4px; }
+  .download { border: 1px solid var(--field-line); border-radius: 9px; padding-inline: 14px; white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .meta { animation: nwn-small-arrival 620ms var(--motion-settle) 60ms backwards; }
+  }
+  @media (max-width: 770px) {
+    .facts > div, .advisory-section { grid-template-columns: 1fr; }
+    .advisory-section { row-gap: 18px; }
+    .advisory-section header p { margin-top: .3em; }
+  }
+</style>

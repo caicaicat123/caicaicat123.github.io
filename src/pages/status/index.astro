@@ -62,7 +62,7 @@ const services = [
 </BaseLayout>
 
 <style>
-  .status-shell { width: min(100% - 32px, 900px); margin-inline: auto; padding-block: clamp(36px, 7vw, 76px); }
+  .status-shell { width: min(90%, 900px); margin-inline: auto; padding-block: clamp(36px, 7vw, 76px); }
   .status-banner, .status-panel { border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); }
   .status-banner { display: flex; align-items: center; gap: 14px; margin-top: 30px; padding: 20px; border-inline-start: 4px solid var(--signal); }
   .status-overview-title { font-size: 1.15rem; font-weight: 750; margin-bottom: 4px; }
@@ -81,10 +81,17 @@ const services = [
   .status-strip span { height: 12px; border-radius: 3px; background: var(--signal); }
   .status-strip-caption { margin-top: 6px; color: var(--color-muted); font-size: .78rem; }
   .status-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .status-metrics > div { display: flex; flex-direction: column; min-width: 0; }
+  .status-metrics > div > dt { flex: 1; }
   .status-metrics dt { color: var(--color-muted); font-size: .85rem; }
   .status-metrics dd { margin-top: 6px; font-weight: 750; overflow-wrap: anywhere; }
   .status-history li { display: flex; justify-content: space-between; gap: 8px; padding-block: 8px; font-size: .875rem; }
   .status-history li + li { border-top: 1px solid var(--color-line); }
+  @supports (grid-template-rows: subgrid) {
+    .status-metrics { row-gap: 10px; }
+    .status-metrics > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+    .status-metrics dd { margin-top: 0; }
+  }
   @media (max-width: 620px) { .status-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 
