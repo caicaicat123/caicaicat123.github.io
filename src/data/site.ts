@@ -44,7 +44,7 @@ export const site = {
 
   // Minecraft 服务器连接信息（Java 版插件生存服，离线模式 + 登录插件）
   minecraft: {
-    javaIp: 'play.simpfun.cn',
+    javaIp: 'mc.nwbbs.cn',
     port: '25570',
     version: '26.1.2',
     clients: '1.7 至 26.1 均可进入',

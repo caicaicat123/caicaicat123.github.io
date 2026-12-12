@@ -280,7 +280,7 @@ export const joinSteps = [
   },
   {
     title: '添加服务器',
-    desc: '在「多人游戏 → 添加服务器」中填入 play.simpfun.cn:25570。',
+    desc: '在「多人游戏 → 添加服务器」中填入 mc.nwbbs.cn:25570。',
   },
   {
     title: '注册账号',
@@ -306,6 +306,6 @@ export const announcements = [
   {
     date: '2023 年 6 月 21 日起',
     title: '服务器长期开放',
-    body: '服务器使用 Java 版 26.1.2，1.7 至 26.1 全版本客户端均可进入；采用离线模式并配置登录插件，地址为 play.simpfun.cn:25570。',
+    body: '服务器使用 Java 版 26.1.2，1.7 至 26.1 全版本客户端均可进入；采用离线模式并配置登录插件，地址为 mc.nwbbs.cn:25570。',
   },
 ] as const;
