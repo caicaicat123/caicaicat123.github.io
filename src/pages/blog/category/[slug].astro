@@ -40,7 +40,7 @@ const existingCategories = blogCategories.filter((item) =>
     <a href="/blog/" class="text-sm text-muted transition-colors hover:text-primary">← 全部文章</a>
 
     <div class="mt-6">
-      <SectionHeading eyebrow="CATEGORY" title={category.name} desc={category.desc} />
+      <SectionHeading as="h1" eyebrow="文章分类" title={category.name} desc={category.desc} />
     </div>
 
     <div class="mb-8 flex flex-wrap gap-2">

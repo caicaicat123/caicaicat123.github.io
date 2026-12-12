@@ -1,122 +1,37 @@
 ---
-import { nav, site } from '../data/site';
-import Brand from './Brand.astro';
 import ThemeToggle from './ThemeToggle.astro';
-
-const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-const menu = nav;
+import { site } from '../data/site';
+const path=Astro.url.pathname;
+const groups=[
+ {name:'作品',links:[['Minecraft 插件','/plugins/'],['钢铁雄心 IV','/mod/'],['定制开发','/services/']]},
+ {name:'关于',links:[['工作室','/about/'],['发展路线','/roadmap/'],['联系我们','/contact/'],['服务状态','/status/']]}
+];
 ---
-
-<header
-  id="site-nav"
-  class="site-nav sticky top-0 z-50 border-b border-transparent transition-colors duration-300"
->
-  <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-    <a href="/" class="flex flex-none items-center gap-3" aria-label={`${site.name} 首页`}>
-      <Brand />
-    </a>
-
-    <nav class="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="主导航">
-      {
-        menu.map((item) => (
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            class:list={[
-              'nav-link rounded-md px-3 py-2 text-[13.5px] tracking-[0.08em] transition-colors',
-              isActive(item.href) ? 'bg-soft' : 'text-muted hover:bg-soft hover:text-ink',
-            ]}
-          >
-            {item.label}
-          </a>
-        ))
-      }
+  <header class="a-nav a-frame">
+    <a href="/" class="a-name"><img src="/nwn-mark.svg" width="28" height="33" alt=""/>{site.name}</a>
+    <nav id="a-links" aria-label="主导航">
+      <a href="/minecraft/" aria-current={path.startsWith("/minecraft/")?"page":undefined}>服务器</a>
+      {groups.map((g,i)=><Fragment>
+      {i===1&&<a href="/blog/" aria-current={path.startsWith("/blog/")?"page":undefined}>动态</a>}
+      <details name="main-menu"><summary class:list={{selected:g.links.some(([,url])=>path.startsWith(url))}}>{g.name}<svg width="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor"/></svg></summary>
+        <div>{g.links.map(([label,url])=><a href={url}>{label}</a>)}</div>
+      </details></Fragment>)}
     </nav>
-
-    <div class="ml-auto flex items-center gap-2 lg:ml-4">
-      <a href="/minecraft/" class="btn btn-accent btn-sm hidden sm:inline-flex">进入服务器</a>
-      <ThemeToggle />
-      <button
-        id="nav-toggle"
-        type="button"
-        class="btn btn-standard btn-sm lg:hidden"
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-      >
-        菜单
-      </button>
-    </div>
-  </div>
-
-  <!--
-    移动端菜单：**不用 `hidden`（display）**，因为 display 不可过渡，展开/收起会硬切。
-    改为 opacity + visibility + translateY 三者过渡：可过渡、可被键盘与读屏正确忽略
-    （visibility: hidden 会把子树移出可达性树），并且不需要在 close 时监听 transitionend。
-  -->
-  <div
-    id="mobile-nav"
-    class="invisible -translate-y-2 border-t border-line opacity-0 transition-[opacity,transform,visibility] ease-[var(--ease-drawer)] lg:hidden"
-  >
-    <nav class="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-4 py-3" aria-label="移动端导航">
-      {
-        menu.map((item) => (
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            class:list={[
-              'flex min-h-11 items-center rounded-md px-3 text-sm',
-              isActive(item.href) ? 'bg-soft text-strong' : 'text-muted',
-            ]}
-          >
-            {item.label}
-          </a>
-        ))
-      }
-    </nav>
-  </div>
-</header>
+    <div class="a-tools"><ThemeToggle/><a class="a-dark" href={path==='/'?'#join':'/minecraft/#connect'}>加入服务器 ↗</a>
+    <button id="a-toggle" aria-expanded="false" aria-controls="a-links" aria-label="展开导航"><i></i><i></i></button></div>
+  </header>
 
 <script>
-  // 滚动后才出现下边框（与 Microsoft Fluent 一致）
-  const navEl = document.getElementById('site-nav');
-  let ticking = false;
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      window.requestAnimationFrame(() => {
-        navEl?.classList.toggle('border-line', window.scrollY > 6);
-        ticking = false;
-      });
-      ticking = true;
-    },
-    { passive: true },
-  );
-
-  const toggle = document.getElementById('nav-toggle');
-  const panel = document.getElementById('mobile-nav');
-  if (toggle && panel) {
-    const setOpen = (open: boolean) => {
-      // 非对称时长：展开 220ms（内容呈现），收起 140ms（系统响应更快）
-      panel.style.transitionDuration = open ? 'var(--dur-enter)' : 'var(--dur-exit)';
-      panel.classList.toggle('invisible', !open);
-      panel.classList.toggle('opacity-0', !open);
-      panel.classList.toggle('-translate-y-2', !open);
-      toggle.setAttribute('aria-expanded', String(open));
-    };
-    const isOpen = () => !panel.classList.contains('invisible');
-
-    toggle.addEventListener('click', () => setOpen(!isOpen()));
-    panel.addEventListener('click', (event) => {
-      if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
-    });
-    // Esc 收起菜单
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) {
-        setOpen(false);
-        (toggle as HTMLElement).focus();
-      }
-    });
-  }
+ const nav=document.querySelector('.a-nav')!;
+ const menu=document.querySelector('#a-toggle')!;
+ function close(){
+   menu.setAttribute('aria-expanded','false');
+   nav.querySelectorAll('details').forEach(el=>el.open=false);
+ }
+ menu.addEventListener('click',()=>menu.getAttribute('aria-expanded')==='true'?close():menu.setAttribute('aria-expanded','true'));
+ document.addEventListener('click',e=>{
+   const target=e.target as HTMLElement;
+   if(!nav.contains(target)||target.closest('a'))close();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 </script>

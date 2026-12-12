@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 116" fill="none" stroke-width="16" stroke-linecap="round">
+  <title>新世界网络</title>
+  <path stroke="#f59c07" d="M8 108V18Q8 8 18 8H28"/>
+  <path stroke="#16a34a" d="M92 8V98Q92 108 82 108H72"/>
+  <path fill="#f59c07" d="M8 10H28L35 34H8Z"/>
+  <path fill="#16a34a" d="M92 106H72L65 82H92Z"/>
+  <path stroke="#f96905" d="M18 108V36Q18 26 28 26"/>
+  <path stroke="#0d9488" d="M82 8V80Q82 90 72 90"/>
+  <path stroke="#dc2626" d="M28 108V44"/>
+  <path stroke="#06b6d4" d="M72 8V72"/>
+  <path stroke="#9333ea" d="M28 8 72 72"/>
+  <path stroke="#4e45e5" d="M28 26 72 90"/>
+  <path stroke="#2563eb" d="M28 44 72 108"/>
+  <path stroke="#06b6d4" d="M72 72V8"/>
+  <path stroke="#0d9488" d="M82 8V80Q82 90 72 90"/>
+  <path stroke="#16a34a" d="M92 8V98Q92 108 82 108H72"/>
+</svg>

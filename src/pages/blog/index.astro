@@ -28,7 +28,7 @@ const categories = blogCategories.map((category) => ({
       desc={`写技术，也写技术之外的东西。目前共 ${posts.length} 篇。`}
     />
 
-    <div class="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="topics mb-8 grid gap-3 sm:grid-cols-2">
       {
         categories.map((category) => (
           <a
@@ -50,7 +50,7 @@ const categories = blogCategories.map((category) => ({
       <span class="text-xs text-muted">文章按发布时间倒序排列</span>
     </div>
 
-    <div class="mt-6 grid gap-5 md:grid-cols-2">
+    <div class="stories mt-6 grid gap-5 md:grid-cols-2">
       {
         posts.map((post) => (
           <BlogCard

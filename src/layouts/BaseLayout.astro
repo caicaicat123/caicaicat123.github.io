@@ -3,7 +3,11 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import '../styles/global.css';
+import '../styles/horizon.css';
 import '../styles/site.css';
+import '../styles/atelier.css';
+import '../styles/paper.css';
+import '../styles/edition.css';
 
 interface Props {
   title: string;
@@ -11,6 +15,7 @@ interface Props {
   ogType?: 'website' | 'article';
   /** 404 这类页面不进索引 */
   noindex?: boolean;
+  minecraftHome?: boolean;
 }
 
 const {
@@ -18,6 +23,7 @@ const {
   description = site.description,
   ogType = 'website',
   noindex = false,
+  minecraftHome = false,
 } = Astro.props;
 
 // 页面与分享标题共用格式；博客文章保留文章名在前。
@@ -76,10 +82,10 @@ const breadcrumb =
     <meta name="author" content={site.name} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" href="/icon.png" />
-    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/nwn-mark.svg" />
+    <link rel="apple-touch-icon" href="/nwn-mark.png" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f8f6ee" />
+    <meta name="theme-color" content="#f9f5eb" />
 
     <script is:inline>
       // 在首屏渲染前定好主题，避免深浅色闪一下。
@@ -97,7 +103,7 @@ const breadcrumb =
         }
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'light' ? '#f8f6ee' : (location.pathname === '/' ? '#111d34' : '#0c1830'));
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f9f5eb' : '#182325');
       })();
     </script>
 
@@ -128,7 +134,7 @@ const breadcrumb =
             '@id': `${site.url}/#organization`,
             name: site.name,
             alternateName: [site.nameEn, site.shortName],
-            description: site.description,
+            description: minecraftHome ? description : site.description,
             url: site.url,
             logo: ogImage,
             email: site.email,
@@ -140,7 +146,7 @@ const breadcrumb =
             name: brandText,
             alternateName: `${site.name}|${site.nameEn}`,
             url: site.url,
-            description: site.description,
+            description: minecraftHome ? description : site.description,
             inLanguage: 'zh-CN',
             publisher: { '@id': `${site.url}/#organization` },
           },
@@ -148,10 +154,11 @@ const breadcrumb =
         ],
       })}
     />
+    <link rel="stylesheet" href="/fonts/noto-serif-sc-700.css" />
     <slot name="head" />
   </head>
 
-  <body class:list={['flex min-h-screen flex-col site-redesign', isHome && 'home-v2', !isHome && `page-${segments[0] ?? 'other'}`]}>
+  <body id="top" class:list={['flex min-h-screen flex-col site-redesign', isHome && 'home-v2', minecraftHome && 'minecraft-home', !isHome && `page-${segments[0] ?? 'other'}`]}>
     <!-- 背景层：两层水墨晕染（首屏另有 56px 网格） -->
     <div class="bg" aria-hidden="true">
       {isHome && <div class="bg-grid"></div>}

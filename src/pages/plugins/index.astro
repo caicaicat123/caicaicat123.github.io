@@ -17,22 +17,17 @@ const description =
     逐条重复 —— 已整块删除。**插件页的事实出处就是卡片本身**：
     名称、标识、版本、适用服务端、下载链接都在卡片上，不再另列表格。
   -->
-  <section class="site-hero site-hero--plugins border-b border-line">
+  <section class="site-hero site-hero--plugins">
     <div class="mx-auto max-w-6xl px-4 py-14">
-      <p class="section-label">自研插件</p>
-      <h1 class="text-2xl font-semibold text-strong sm:text-3xl">MC插件</h1>
+      <p class="section-label">Minecraft Java Edition</p>
+      <h1 class="text-2xl font-semibold text-strong sm:text-3xl">自研插件</h1>
       <p class="mt-4 max-w-3xl text-base leading-[1.85] text-muted">{pluginsSummary}</p>
     </div>
   </section>
 
   <!-- 有哪些插件 -->
   <section class="mx-auto max-w-6xl px-4 py-14">
-    <SectionHeading
-      eyebrow="可下载插件"
-      title="有哪些插件可以下载？"
-      desc="以下两个插件均由本工作室开发，并在自营服务器上实际运行；本页只讲「怎么拿到、怎么装」，具体玩法见服务器页。"
-      descAs="p"
-    />
+    <h2 class="sr-only">插件下载</h2>
     <div class="grid gap-5 md:grid-cols-2">
       {
         plugins.map((plugin) => (

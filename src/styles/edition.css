@@ -1,0 +1,113 @@
+/* Paper edition: common reading scale, ink, and binding */
+body.site-redesign{
+ --color-primary:var(--orange);--color-primary-2:var(--ink);--color-accent:var(--orange);
+ --color-soft:var(--panel);--surface-alt:var(--panel);--paper-alt:var(--panel);
+ --color-surface:color-mix(in srgb,var(--paper),white 38%);
+ --font-serif:var(--display);--color-line:var(--rule);
+}
+html[data-theme=dark] body.site-redesign{
+ --color-primary:var(--orange);--color-primary-2:var(--ink);--color-accent:var(--orange);
+ --paper-alt:var(--panel);--color-surface:#202c2d;
+}
+body .a-nav{flex-shrink:0}
+.a-nav [aria-current=page],.a-nav .selected{color:var(--orange)}
+body .a-legal{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+body .a-copyright{display:flex;align-items:center;justify-content:center;gap:14px;grid-column:2}
+body .a-legal span{margin:0}
+body .a-legal>a{justify-self:end}
+body:not(.home-v2) .a-foot{border-top:1px solid var(--rule)}
+body .a-frame,body main .max-w-6xl,body.page-services main .services-container{width:min(87%,1440px)}
+body.site-redesign:not(.home-v2) main :is(h1,h2,h3:not(.text-muted)){
+ font-family:var(--display);font-weight:700;letter-spacing:-.015em;line-height:1.38
+}
+body.site-redesign:not(.home-v2) main h1{font-size:clamp(36px,4.3vw,68px)}
+body.site-redesign:not(.home-v2) main .section-heading h2{font-size:clamp(27px,2.65vw,44px)}
+body.site-redesign .section-label,body.site-redesign .site-hero .label-latin{color:var(--orange);letter-spacing:.06em}
+body.site-redesign .section-label:before,.site-hero .label-latin:before{height:8px;width:8px;border-radius:50%}
+body.site-redesign:not(.home-v2) main .card,body.page-services .customer-review,body.page-services .services-project{border-radius:9px}
+body.site-redesign main .btn{border-radius:9px;height:auto}
+body.site-redesign main .btn-accent{background:var(--orange);color:var(--paper)}
+body.site-redesign main .btn-accent:hover{background:var(--ink)}
+body.site-redesign main .badge{border-radius:5px}
+body.site-redesign:not(.home-v2) main .site-hero__art,.workbench>img,.plugin-art{border-radius:8px;object-fit:cover;width:100%;height:auto;aspect-ratio:1.5}
+html:not([data-theme=dark]) :is(.site-hero__art,.plugin-art,.workbench>img,.lost-print){mix-blend-mode:multiply}
+html[data-theme=dark] :is(.site-hero__art,.plugin-art,.workbench>img){filter:brightness(.83)}
+.site-hero__copy p{max-width:38em}
+body.page-minecraft main .site-facts{border-top:1px solid var(--rule);padding:32px 0 0;border-radius:0;background:none}
+body.page-minecraft main .site-facts h2{font-size:clamp(23px,2vw,34px)}
+body.page-minecraft .site-facts dl{margin-top:26px}
+body.page-minecraft main .band ol,body.page-plugins main .band ul{gap:30px}
+body.page-minecraft main .band ol .card,body.page-plugins main .band li.card{
+ border-width:1px 0 0;border-radius:0;padding-inline:0;background:none;border-top-color:var(--color-line-2)
+}
+body.page-minecraft main .band ol h3{font-size:22px}
+body.page-mod main .site-hero__copy h1{font-size:clamp(34px,3.7vw,59px);text-wrap:balance}
+body.page-mod main dl dd{font-family:var(--display)}
+body.page-plugins .site-hero--plugins{background:none}
+body.page-plugins .site-hero--plugins>.max-w-6xl{padding-bottom:38px;grid-template-columns:2fr 3fr}
+body.page-plugins .site-hero--plugins+section{padding-top:16px}
+body.page-plugins .site-hero--plugins+section>.grid{gap:3.5vw}
+body.page-plugins main article.card:has(.plugin-art){padding:0;border:0;background:transparent}
+body.page-plugins main article.card:has(.plugin-art) h3{font-size:30px}
+.site-redesign .doc-lead:before{content:"";display:block;background:url('/images/gate.webp') center 54%/cover;aspect-ratio:3.3;border-radius:8px;margin-bottom:30px}
+body.page-plugins.site-redesign main .doc-lead h1{font-size:clamp(30px,3vw,48px)}
+body.page-services main .services-hero{background:transparent}
+body.page-services main .services-hero:before{content:none}
+body.page-services main .services-hero__inner{grid-template-columns:1fr 1fr;gap:5vw;padding-block:clamp(44px,5vw,84px)}
+body.site-redesign.page-services main .services-hero h1{font-size:clamp(32px,4vw,65px)}
+body.page-services .workbench .services-hero__note{padding:18px 0 0}
+.workbench .services-hero__note :is(span,br),.workbench .services-hero__note:before{display:none}
+.workbench .services-hero__note strong{margin:0;font-size:17px}
+.workbench .services-hero__note p{margin-top:6px}
+body.page-services .services-project__glyph{display:none}
+body.page-services .services-project{background:transparent;box-shadow:none;border:0;padding:0}
+body.page-services .services-project:hover{box-shadow:none}
+body.page-services .services-offer{border-top:1px solid var(--rule)}
+body.page-blog main .topics{max-width:750px}
+body.page-blog main .topics a.card{background:transparent;border:1px solid var(--rule)}
+body.page-blog main article.card{background:none;padding:30px 0;border:0;border-bottom:1px solid var(--rule);border-radius:0}
+body.page-blog main .stories{column-gap:5vw;row-gap:0}
+body.page-blog main .stories article:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px 4vw;align-content:center}
+body.page-blog main .stories article:first-child:before{content:"";grid-row:1/5;display:block;aspect-ratio:2.2;background:url('/images/studio.webp') center/cover;border-radius:8px}
+body.page-blog main .stories article:first-child h3{font-size:clamp(23px,2.3vw,38px)}
+body.page-blog main .stories article:first-child>*{align-self:center;margin:0}
+body.page-blog.site-redesign main .blog-article header h1{font-size:clamp(29px,3.2vw,52px);text-wrap:balance}
+body.page-blog .prose-nwn{line-height:2}
+body.page-about main .max-w-reading:before{height:auto;aspect-ratio:3;mix-blend-mode:multiply}
+[data-theme=dark] body.page-about main .max-w-reading:before{mix-blend-mode:normal}
+body.page-contact main .card h2{font-size:22px}
+body.page-roadmap main article{padding-bottom:24px}
+body.page-roadmap main article h3{font-size:clamp(21px,2vw,30px)}
+body.page-privacy main .section-heading h2{font-size:26px}
+body.page-status main :is(.status-panel,.status-banner){border-radius:8px}
+body.page-status main .status-section-title{font-size:clamp(21px,2vw,30px)}
+.lost-print{width:90%;margin-bottom:40px}
+@media(max-width:900px){
+ body.page-plugins .site-hero--plugins>.max-w-6xl,body.page-services main .services-hero__inner{grid-template-columns:1fr}
+ body.site-redesign.page-services main .services-hero h1{font-size:clamp(27px,8.3vw,51px)}
+ body.page-blog main .stories article:first-child{display:flex}
+ body.page-blog main .stories article:first-child:before{width:100%}
+ body.page-blog main .stories article:first-child>*{align-self:start}
+ body .a-frame,body main .max-w-6xl,body.page-services main .services-container{width:90%}
+}
+@media(max-width:640px){
+ body .a-legal{display:flex;flex-direction:column;gap:10px}
+ body .a-copyright{flex-wrap:wrap;gap:10px}
+ body .a-columns{gap:28px 8px;font-size:13px}
+ body.page-plugins .site-hero--plugins+section>.grid{gap:56px}
+ body.page-contact main .card,body.page-minecraft main article.card{padding:19px}
+ body.page-services .workbench .services-hero__note{margin:0}
+ body.page-minecraft .site-facts dl{gap:7px}
+ body.site-redesign:not(.home-v2) main h1{overflow-wrap:anywhere}
+}
+
+.mc-index{display:flex;align-items:center;gap:16px 20px;flex-wrap:wrap;font-size:14px;margin-top:28px}
+.mc-index a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+body .a-nav .a-dark:focus-visible{outline:2px solid var(--orange)}
+.a-nav nav{position:relative}
+@media(max-width:800px){.a-nav #a-links{position:absolute}}
+body.page-plugins.site-redesign main article.card:has(.plugin-art){border:none;padding:0;background:none}
+body.page-blog.site-redesign main .stories article.card{background:none;padding:30px 0;border-width:0 0 1px;border-radius:0}
+body.page-minecraft.site-redesign main .site-facts{border-width:1px 0 0;border-radius:0;background:none}
+body.page-minecraft.site-redesign main .band ol .card,body.page-plugins.site-redesign main .band li.card,body.page-mod.site-redesign main dl .card{border-width:1px 0 0;border-radius:0;background:transparent}
+body.page-plugins main .doc-body :not(pre)>code{white-space:normal;overflow-wrap:anywhere;word-break:break-all}

@@ -18,21 +18,26 @@ const repositories: Record<string, string> = {
 ---
 
 <BaseLayout title="定制服务" description="新世界网络提供 Minecraft 插件定制与技术支持，按需求沟通、价格面议。查看随机副本、幽灵等已有作品，以及用户使用评价。">
+  {import.meta.env.DEV && <Fragment slot="head">
+    <link rel="stylesheet" href="/src/styles/global.css?direct" />
+    <link rel="stylesheet" href="/src/styles/site.css?direct" />
+    <link rel="stylesheet" href="/src/styles/services.css?direct" />
+  </Fragment>}
   <section class="services-hero border-b border-line">
     <div class="services-container services-hero__inner">
       <div>
         <p class="section-label">定制插件 · 技术支持</p>
         <h1><span class="services-hero__line"><span>Minecraft 插件定制</span></span><span class="services-hero__line"><span>与技术支持。</span></span></h1>
-        <p class="services-hero__description">从一个玩法想法，到服务器里可以使用的功能。基于已有插件开发与服务器运营经验，我们承接插件定制与技术支持，服务内容按你的需求沟通。</p>
+        <p class="services-hero__description">想给服务器加一种新玩法，或让现有插件更适合你的玩家？告诉我们你用的服务端、版本和想实现的效果。</p>
         <div class="services-actions">
           <a href="#service-contact" class="btn btn-accent">聊聊你的需求</a>
           <a href="#work-showcase" class="btn btn-standard">查看已有作品</a>
         </div>
       </div>
-      <div class="services-hero__note">
+      <div class="workbench"><img src="/images/studio.webp" width="1536" height="1024" alt="红围巾工匠在工作台上搭建模型"/><div class="services-hero__note">
         <span>怎么合作</span>
         <strong>按需求沟通，<br />价格面议。</strong>
-        <p>先把需求讲清楚，再确认可行性、工作范围、报价与交付安排。</p>
+        <p>先把需求讲清楚，再确认可行性、工作范围、报价与交付安排。</p></div>
       </div>
     </div>
   </section>
@@ -59,7 +64,7 @@ const repositories: Record<string, string> = {
       <div class="services-projects">
         {plugins.map((plugin, index) => (
           <article class="services-project" data-service-reveal data-service-delay={index * 100}>
-            <div class="services-project__heading">
+            <img class="plugin-art" src={plugin.tag==='NWNDungeon'?'/images/gate.webp':'/images/moon.webp'} alt="" loading="lazy" /><div class="services-project__heading">
               <span class:list={['services-project__glyph', plugin.tag === 'TheGhost' && 'services-project__glyph--ghost']} aria-hidden="true"><PluginGlyph tag={plugin.tag} /></span>
               <div><span class="services-project__tag">{plugin.tag}</span><h3>{plugin.name}</h3></div>
             </div>

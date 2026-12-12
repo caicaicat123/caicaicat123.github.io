@@ -1,94 +1,66 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import HomePortal from '../components/HomePortal.astro';
-import HomeServices from '../components/HomeServices.astro';
-import PluginGlyph from '../components/PluginGlyph.astro';
 import ServerStatus from '../components/ServerStatus.astro';
+import CopyButton from '../components/CopyButton.astro';
+import { getCollection } from 'astro:content';
 import { plugins } from '../data/plugins';
+import { site } from '../data/site';
+import { customerReview } from '../data/services';
 import { formatDate } from '../utils/format';
-import '../styles/home.css';
-
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+const posts = (await getCollection('blog', ({data})=>!data.draft)).sort((a,b)=>+b.data.pubDate - +a.data.pubDate).slice(0,4);
+const address = site.minecraft.javaIp + ':' + site.minecraft.port;
 ---
-
 <BaseLayout title="首页">
-  <HomePortal />
-
-  <section class="home-status" id="server-status" aria-labelledby="home-status-title">
-    <div class="home-status__inner">
-      <div>
-        <p class="home-section-kicker">实时运行</p>
-        <h2 id="home-status-title">此刻的服务器状态。</h2>
-        <p>查看当前服务器状态，详细连接信息在服务器页面。</p>
+  <div class="atelier a-frame">
+    <section class="a-intro">
+      <div class="a-head">
+        <h1><em>新世界<svg viewBox="0 0 250 19" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 13Q96 -5 244 7L249 12Q131 6 7 18Z"/></svg></em>，<br/>从这里开始。</h1>
+        <p>自 2023 年起，和朋友们在 Minecraft 里建造、探索，安一个不会重置的家。</p>
+        <div class="a-cta"><a class="a-dark" href="#join">加入服务器 <span>↗</span></a><a href="#works">探索作品 <span>↓</span></a></div>
       </div>
-      <a class="home-status__data" href="/minecraft/#server-status" aria-label="查看 Minecraft 服务器实时运行状态">
-        <ServerStatus mini />
-        <span class="home-status__data-hint">查看运行详情 <span aria-hidden="true">↗</span></span>
+      <a class="woodcut" href="/minecraft/" aria-label="了解新世界服务器">
+        <span class="valley-print" role="img" aria-label="红围巾旅人在山谷前眺望河对岸的村庄"></span>
       </a>
-      <a href="/minecraft/#server-status" class="home-status__link">查看服务器详情 <span aria-hidden="true">↗</span></a>
+    </section>
+    <div class="a-live">
+      <a href="/minecraft/#server-status" aria-label="查看服务器实时在线人数和运行详情"><ServerStatus mini/></a>
+      <span>Minecraft Java 版</span>
+      <a href="/status/">服务状态 ↗</a>
     </div>
-  </section>
 
-  <section class="home-work" aria-labelledby="home-work-title">
-    <div class="home-work__intro">
-      <p class="home-section-kicker">创造工具</p>
-      <h2 id="home-work-title">让世界继续运转。</h2>
-      <p>我们也开发在服务器上使用的 Minecraft 插件。</p>
-    </div>
-    <div class="home-work__list">
-      {plugins.map((plugin, index) => (
-        <a href={plugin.tag === 'NWNDungeon' ? '/plugins/dungeon/' : '/plugins/'} class="home-work__item">
-          <span class:list={['home-work__mark', plugin.tag === 'NWNDungeon' ? 'home-work__mark--dungeon' : plugin.tag === 'TheGhost' ? 'home-work__mark--ghost' : 'home-work__mark--other']} aria-hidden="true">
-            {plugin.tag === 'NWNDungeon' || plugin.tag === 'TheGhost' ? <PluginGlyph tag={plugin.tag} /> : <span>0{index + 1}</span>}
-          </span>
-          <span class="home-work__name">{plugin.name}<small>{plugin.tag}</small></span>
-          <span class="home-work__description">{plugin.desc}</span>
-          <span class="home-work__arrow" aria-hidden="true">↗</span>
-        </a>
-      ))}
-    </div>
-    <a class="home-work__more" href="/plugins/">查看全部插件与下载信息 <span aria-hidden="true">↗</span></a>
-  </section>
-
-  <HomeServices />
-
-  <section class="home-journal" aria-labelledby="home-journal-title">
-    <div class="home-journal__intro">
-      <div>
-        <p class="home-section-kicker">最新记录</p>
-        <h2 id="home-journal-title">正在发生。</h2>
+    <section id="join" class="a-block a-join">
+      <div><h2>新世界服务器</h2><p>世界不重置，建筑和进度长期保留。<br/>支持 Java 版 1.7 至 26.1，无需正版账号。</p>
+        <a class="a-text" href="/minecraft/">玩法、新手指南与服务器规则 ↗</a></div>
+      <div class="a-ip"><label for="server-ip">多人游戏 → 添加服务器 → 服务器地址</label>
+        <div><input readonly id="server-ip" value={address}/><CopyButton value={address} label="复制地址" /></div>
       </div>
-      <a href="/blog/">浏览全部文章 <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="home-journal__list">
-      {posts.map((post) => (
-        <article class="home-journal__item">
-          <div class="home-journal__meta"><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span>{post.data.category}</span></div>
-          <h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
-          <span aria-hidden="true">↗</span>
-        </article>
-      ))}
-    </div>
-  </section>
+    </section>
 
+    <section id="works" class="a-block">
+      <div class="a-line"><h2>自研插件</h2><a href="/plugins/">所有插件与下载 ↗</a></div>
+      <div class="a-pair">
+        {plugins.map((p,i)=><a href={i?'/plugins/#theghost':'/plugins/dungeon/'}>
+          <div class="a-photo"><img src={i?'/images/moon.webp':'/images/gate.webp'} width="1536" height="1024" loading="lazy" alt=""/></div>
+          <h3>{p.name} <small>{p.tag}</small><span>↗</span></h3>
+          <p>{i?'在聊天里叫它的名字。它会记住最近的对话，偶尔送礼，偶尔捉弄你。':'在野外发现遗迹，和队友进入独立副本，挑战一波波怪物与首领。'}</p>
+        </a>)}
+      </div>
+    </section>
+    <section class="a-block a-service">
+      <div><h2>插件定制与技术支持</h2><p>从修改已有插件到开发新玩法，按需求沟通，价格面议。</p>
+        <a href="/services/#service-contact" class="a-dark">聊聊需求 ↗</a></div>
+      <figure><blockquote>“{customerReview.paragraphs[0].match(/加载后[^。]+。/)?.[0] ?? customerReview.paragraphs[0]}”</blockquote>
+        <figcaption><img src={customerReview.avatar} alt="" loading="lazy" width="34" height="34"/>{customerReview.author}<a href="/services/#customer-reviews">完整评价 ↗</a></figcaption>
+      </figure>
+    </section>
+    <section class="a-block">
+      <div class="a-line"><h2>最新动态</h2><a href="/blog/">所有文章 ↗</a></div>
+      <div class="a-news">
+        {posts.map(({id,data},i)=><a href={`/blog/${id}/`}>
+          <small>{data.category}　 {formatDate(data.pubDate)}</small><h3>{data.title}</h3>
+          {!i&&<p>{data.description}</p>}
+        </a>)}
+      </div>
+    </section>
+  </div>
 </BaseLayout>
-
-<script>
-  const lines = document.querySelectorAll('.home-work__list, .home-journal__list');
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.12 });
-    lines.forEach((line) => observer.observe(line));
-  } else {
-    lines.forEach((line) => line.classList.add('is-visible'));
-  }
-
-</script>

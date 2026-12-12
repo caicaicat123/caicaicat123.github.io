@@ -5,7 +5,7 @@ import ServerStatus from '../../components/ServerStatus.astro';
 import CopyButton from '../../components/CopyButton.astro';
 import Faq from '../../components/Faq.astro';
 import { isPlaceholder, site } from '../../data/site';
-import { faqs, featureGroups, guideSteps, positioning, ruleGroups, serverSummary } from '../../data/minecraft';
+import { faqs, featureGroups, guideSteps, ruleGroups, serverSummary } from '../../data/minecraft';
 
 const { javaIp, port, version, clients, mode, openedAt } = site.minecraft;
 const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
@@ -44,19 +44,19 @@ const facts = [
     <div class="mx-auto max-w-6xl px-4 py-14">
       <div class="site-hero__split">
       <div class="site-hero__copy">
-      <p class="section-label">服务器速查 / Minecraft</p>
+      <p class="section-label">Minecraft Java Edition</p>
       <h1 class="text-2xl font-semibold text-strong sm:text-3xl">{site.server.name}</h1>
       <p class="mt-4 max-w-3xl text-base leading-[1.85] text-muted">{serverSummary}</p>
-      <!--
-        玩法定位句原本独占一个只有 7 行的独立区块，视觉上很空；
-        它和 serverSummary 是同一层信息（「这是什么服务器」），所以并到首屏。
-      -->
-      <p class="mt-3 max-w-3xl text-base leading-[1.85] text-muted">{positioning}</p>
+      <nav class="mc-index" aria-label="服务器指南">
+        <a class="btn btn-accent" href="#connect">连接信息 ↓</a>
+        <a href="#guide">入服步骤</a><a href="#features">特色玩法</a>
+        <a href="#rules">规则</a><a href="#server-status">运行状态</a>
+      </nav>
       </div>
-      <div class="site-hero__art site-hero__art--minecraft" aria-hidden="true"><span>NEW WORLD<br />MINECRAFT</span><i></i></div>
+      <img class="site-hero__art" src="/images/village.webp" alt="红围巾旅人走向山间村庄的版画" />
       </div>
 
-      <div class="card site-facts mt-8 p-5">
+      <div id="connect" class="card site-facts mt-8 p-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-sm font-semibold text-ink">连接与基本信息</h2>
           <CopyButton value={address} label="复制地址" tone="ghost" />
@@ -76,7 +76,7 @@ const facts = [
   </section>
 
   <!-- 怎么加入 -->
-  <section class="band border-y border-line">
+  <section id="guide" class="band border-y border-line">
     <div class="mx-auto max-w-6xl px-4 py-14">
       <SectionHeading
         eyebrow="加入方式"
@@ -101,7 +101,7 @@ const facts = [
   </section>
 
   <!-- 玩法特色 -->
-  <section class="mx-auto max-w-6xl px-4 py-14">
+  <section id="features" class="mx-auto max-w-6xl px-4 py-14">
     <div>
       <SectionHeading
         eyebrow="玩法特色"
@@ -131,7 +131,7 @@ const facts = [
   </section>
 
   <!-- 服务器规则 -->
-  <section class="band border-y border-line">
+  <section id="rules" class="band border-y border-line">
     <div class="mx-auto max-w-6xl px-4 py-14">
       <SectionHeading
         eyebrow="服务器规则"

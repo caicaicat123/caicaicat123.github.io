@@ -3,7 +3,7 @@
 .services-hero { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(120deg, var(--color-soft), transparent 64%); }
 .services-hero::before { position: absolute; z-index: -1; inset: -20%; background: radial-gradient(ellipse at 78% 32%, rgba(23, 74, 230, .12), transparent 48%), radial-gradient(ellipse at 92% 80%, rgba(244, 200, 74, .09), transparent 38%); content: ''; pointer-events: none; animation: services-wash 16s ease-in-out infinite alternate; }
 .services-hero__inner { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 70px; align-items: center; padding-block: clamp(64px, 7vw, 100px); }
-body.page-services .services-hero h1 { font-size: clamp(42px, 5.5vw, 76px); line-height: 1.15; }
+body.page-services .services-hero h1 { line-height: 1.15; }
 .services-hero__line { display: block; overflow: hidden; padding-bottom: .09em; margin-bottom: -.09em; }
 .services-hero__line > span { display: block; animation: services-title-in 850ms cubic-bezier(.23, 1, .32, 1) both; }
 .services-hero__line:nth-child(2) > span { animation-delay: 120ms; }
