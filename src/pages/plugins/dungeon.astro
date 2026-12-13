@@ -17,6 +17,7 @@ const toc = [
   { id: 'upgrade', label: '安装与升级' },
   { id: 'configuration', label: '新版配置与样例' },
   { id: 'mythic', label: 'MythicMobs 接入' },   { id: 'mythic-preview', label: '1.5.3 神话适配开发包' },
+  { id: 'clear-grading-rc1', label: '1.5.4-rc.1 金币与评级' },
   { id: 'runtime', label: '生成与首领血量' },
   { id: 'performance', label: '准备速度配置' },
   { id: 'what', label: '这是什么' },
@@ -33,11 +34,11 @@ const toc = [
 
 <BaseLayout
   title="随机副本 - 支持文档"
-  description="NWNDungeon 支持文档：1.5.1 正式版的安装与编辑器说明，及 1.5.3 开发包的 MythicMobs 混排配置、只读工具接口、奖励和测试回退。"
+  description="NWNDungeon 支持文档：1.5.1 正式版安装与编辑器说明、1.5.3 神话适配开发包，以及 1.5.4-rc.1 候选版的金币分配和限时评级。"
 >
   <DocsLayout
     title="随机副本支持文档"
-    intro="1.5.1 正式版与 1.5.3 开发包分开说明。了解 YAML 配置、MythicMobs 接入、升级和自建地图编辑。"
+    intro="以 1.5.1 正式版为基线，另附 1.5.3 神话适配开发包和 1.5.4-rc.1 候选版的专项配置说明。"
     version={version}
     status="stable"
     toc={toc}
@@ -66,7 +67,7 @@ const toc = [
       不同服务端与插件组合仍应先在自己的测试环境验证。
     </p>
 
-    <p>使用开发包请直接前往 <a href="#mythic-preview">1.5.3 配置、接口及回退说明</a>。</p>
+    <p>测试其他版本：<a href="#mythic-preview">1.5.3 开发包：配置、接口及回退</a> · <a href="#clear-grading-rc1">1.5.4-rc.1 候选版：金币分配与限时评级</a>。</p>
 
     <h2 id="upgrade">安装与升级</h2>
     <ol>
@@ -114,7 +115,7 @@ const toc = [
 
     <h3 id="mythic-preview">{dungeonPreview.version} 神话适配开发包</h3>
     <p>
-      本节专用于 <strong>1.5.3 开发包</strong>，不是正式版升级通知。官网默认仍推荐 1.5.1；除本节外，页面原有安装、编辑器及常见问题以 1.5.1 为基线。
+      本节专用于 <strong>1.5.3 开发包</strong>，不是正式版升级通知。官网默认仍推荐 1.5.1；页面原有安装、编辑器及常见问题以 1.5.1 为基线。
       1.5.3 保留 <code>schema-version: 2</code>，新增 <code>MM:</code> 短写法与只读工具接口；升级不会自动将旧副本的原版怪替换成神话怪。
     </p>
     <p>
@@ -181,6 +182,55 @@ const toc = [
       <li><strong>故障回退。</strong>如果重载校验失败，先修正日志指出的字段，不要覆盖备份。若需退回 1.5.1，停服、保留一份故障现场，再恢复原 JAR 和同批备份的配置及数据；旧版不应被要求读取 <code>MM:</code>、个人奖励或其他预览版新增字段。换 JAR 必须完整重启，而不是只执行 <code>/nwd reload</code>。</li>
     </ol>
 
+
+    <h2 id="clear-grading-rc1">1.5.4-rc.1 候选版：金币分配与限时评级</h2>
+    <p class="callout">
+      这是 <strong>1.5.4-rc.1 候选版</strong>的配置说明，不是生产服启用通知。官网正式版仍为 1.5.1；
+      请先在测试服确认所用版本，再为需要变更的副本加配置。
+    </p>
+    <p>
+      这两个选项按<strong>每个副本</strong>独立设置：发奖方式决定金币怎么分，限时评级决定是否延长实限并按通关用时调整金币。
+      给现有关卡启用时，只添加以下两个键；原有 <code>time-limit-minutes</code>、<code>money-reward</code> 和其他配置不要改。
+    </p>
+    <h3 id="rc1-config">把两个键写在哪里？</h3>
+    <p>V2 一副本一文件：在已有的 <code>dungeons/&lt;副本ID&gt;.yml</code> 的 <code>settings</code> 下加这两行：</p>
+    <pre><code>{'settings:\n  money-reward-mode: shared\n  timed-grading: true'}</code></pre>
+    <p>旧版内置生成副本：在 <code>config.yml</code> 的 <code>tiers</code> 下找到对应的档位（下例用 <code>gold</code>），将两行并入已有段落，不要再建同名段落：</p>
+    <pre><code>{'tiers:\n  gold:\n    money-reward-mode: shared\n    timed-grading: true'}</code></pre>
+
+    <h3 id="rc1-money">金币怎么分？</h3>
+    <ul>
+      <li><code>money-reward-mode: shared</code>：先计算倍率后的<strong>队伍总金币</strong>，再由符合结算资格的队友平分。不能整除的余数按每人最多一枚补足，合计不超过队伍总额。</li>
+      <li><code>money-reward-mode: per-player</code>：每名符合资格的队友各领一份<strong>倍率后的金币</strong>，不除以队伍人数。</li>
+      <li>不写这个键则沿用旧版按人结算。原有资格条件不因为更换分配方式而改变。</li>
+    </ul>
+
+    <h3 id="rc1-grading">评级看原时限，超时看实际限时</h3>
+    <p>
+      <code>timed-grading: true</code> 时，<strong>实际限时 = 原 <code>time-limit-minutes</code> × 1.5</strong>，
+      但等级仍按<strong>通关用时 ÷ 原时限</strong>计算。不要先把 YAML 的原时限乘以 1.5。
+      填 <code>false</code> 或省略则按原时限运行，不评级，也不按下表减发金币。
+    </p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="候选版通关评级与金币倍率">
+      <table>
+        <thead><tr><th scope="col">等级</th><th scope="col">通关用时占原时限</th><th scope="col">金币倍率</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">S</th><td>低于 90%</td><td>100%</td></tr>
+          <tr><th scope="row">A</th><td>90% 至低于 100%</td><td>90%</td></tr>
+          <tr><th scope="row">B</th><td>100% 至低于 110%</td><td>80%</td></tr>
+          <tr><th scope="row">C</th><td>110% 至低于 120%</td><td>75%</td></tr>
+          <tr><th scope="row">D</th><td>达到 120%，但未超过实际限时</td><td>50%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>评级与倍率只用于<strong>成功通关</strong>的金币结算。失败或超时不产生评级金币；物品、补给与通关箱、经验和体力均不受这个倍率影响。</p>
+    <p class="callout">
+      <strong>月海演算（不代表生产配置已启用）</strong>：原时限 80 分钟，开启评级后可打到 120 分钟。
+      例如 76 分钟成功通关，76 ÷ 80 = 95%，为 A 级。基础金币 12,000 × 90% = 10,800。
+      若用 <code>shared</code>，4 名合资格队友共分 10,800，每人 <strong>2,700</strong>；
+      若用 <code>per-player</code>，则每人各得 <strong>10,800</strong>。
+    </p>
+    <p>第三方旧关卡无需为了升级补键：分别省略两键即可保持原限时、不评级、按人发奖的旧行为。两个选项也可以各自开启或保留旧值。</p>
 
     <h2 id="runtime">怪物生成与首领血量</h2>
     <ul>
