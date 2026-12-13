@@ -47,8 +47,7 @@ body.page-plugins .site-hero--plugins+section{padding-top:16px}
 body.page-plugins .site-hero--plugins+section>.grid{gap:3.5vw}
 body.page-plugins main article.card:has(.plugin-art){padding:0;border:0;background:transparent}
 body.page-plugins main article.card:has(.plugin-art) h3{font-size:30px}
-.site-redesign .doc-lead:before{content:"";display:block;background:url('/images/gate.webp') center 54%/cover;aspect-ratio:3.3;border-radius:8px;margin-bottom:30px}
-body.page-plugins.site-redesign main .doc-lead h1{font-size:clamp(30px,3vw,48px)}
+body.page-plugins.site-redesign main .doc-lead h1{font-size:clamp(25px,2.4vw,34px)}
 body.page-services main .services-hero{background:transparent}
 body.page-services main .services-hero:before{content:none}
 body.page-services main .services-hero__inner{grid-template-columns:1fr 1fr;gap:5vw;padding-block:clamp(44px,5vw,84px)}
@@ -109,3 +108,8 @@ body.page-blog.site-redesign main .stories article.card{background:none;padding:
 body.page-minecraft.site-redesign main .site-facts{border-width:1px 0 0;border-radius:0;background:none}
 body.page-minecraft.site-redesign main .band ol .card,body.page-plugins.site-redesign main .band li.card{border-width:1px 0 0;border-radius:0;background:transparent}
 body.page-plugins main .doc-body :not(pre)>code{white-space:normal;overflow-wrap:anywhere;word-break:break-all}
+
+/* Shared scale for the document and security directories. */
+body.site-redesign main :is(.reading,.bulletin,.advisory).a-frame { max-width: 1060px; color: var(--ink); }
+body.site-redesign main :is(.reading,.bulletin) h1 { font-size: clamp(29px,3.1vw,42px); line-height: 1.25; }
+body.site-redesign main :is(.reading,.advisory) h2 { font: 650 20px/1.45 var(--font-a); letter-spacing: 0; }

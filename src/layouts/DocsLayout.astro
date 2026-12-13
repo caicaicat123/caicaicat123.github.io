@@ -38,7 +38,7 @@ interface Props {
 const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
 ---
 
-<div class="mx-auto max-w-6xl px-4 py-10 lg:py-14" data-doc-reading>
+<div class="mx-auto max-w-6xl px-4 py-6 lg:py-8" data-doc-reading>
   <div class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
     <!-- 左侧目录：桌面端吸顶，移动端横向滚动 -->
     <nav class="doc-nav mb-8 lg:mb-0" aria-label="文档目录" data-doc-toc>
@@ -91,7 +91,7 @@ const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
         )
       }
 
-      <div class="doc-body mt-10">
+      <div class="doc-body mt-6">
         <slot />
       </div>
     </div>
@@ -116,7 +116,7 @@ const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
   }
 
   .doc-body :global(h2) {
-    margin-top: 3rem;
+    margin-top: 2rem;
     margin-bottom: 1rem;
     padding-top: 0.25rem;
     font-family: var(--font-serif);
@@ -140,12 +140,12 @@ const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
   }
 
   .doc-body :global(p) {
-    margin-bottom: 1.1rem;
+    margin-bottom: .8rem;
   }
 
   .doc-body :global(ul),
   .doc-body :global(ol) {
-    margin-bottom: 1.1rem;
+    margin-bottom: .8rem;
     padding-left: 1.3rem;
   }
 
@@ -155,7 +155,7 @@ const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
 
   .doc-body :global(ul > li) {
     position: relative;
-    margin-bottom: 0.4rem;
+    margin-bottom: .2rem;
   }
 
   /* 与全站一致的菱形标记，替代圆点 */
@@ -175,7 +175,7 @@ const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
   }
 
   .doc-body :global(ol > li) {
-    margin-bottom: 0.4rem;
+    margin-bottom: .2rem;
   }
 
   .doc-body :global(a) {

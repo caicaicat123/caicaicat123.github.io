@@ -60,12 +60,12 @@ const headingParts = report.headingParts ?? [report.title];
 </BaseLayout>
 
 <style>
-  .advisory { color: var(--ink); margin-bottom: var(--field-space); }
+  .advisory { font-size: 15px; line-height: 1.7; color: var(--ink); margin-bottom: var(--field-space); }
   .return { padding-top: clamp(17px,2.9vw,42px); color: var(--muted); }
   .return a, .download { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; font-weight: 600; }
   .advisory a:hover { color: var(--orange); text-decoration: underline; text-underline-offset: .24em; }
-  .advisory-head { padding-block: clamp(18px,2.8vw,40px) clamp(18px,3vw,40px); }
-  .advisory .advisory-head h1 { font-size: clamp(33px,4.3vw,70px); line-height: 1.26; text-wrap: pretty; }
+  .advisory-head { padding-block: 12px 24px; }
+  .advisory .advisory-head h1 { font-size: clamp(25px,2.7vw,38px); line-height: 1.26; text-wrap: pretty; }
   .phrase { display: inline-block; }
   .phrase.domain { margin-inline: .12em; }
   .meta, .meta div { display: flex; flex-wrap: wrap; align-items: baseline; }
@@ -77,18 +77,18 @@ const headingParts = report.headingParts ?? [report.title];
   .meta .state { display: inline-flex; align-items: center; gap: .5em; font-weight: 650; }
   .state i { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
   .facts { border-block: 1px solid var(--field-line); }
-  .facts > div, .advisory-section { display: grid; grid-template-columns: minmax(0,.54fr) minmax(0,1.46fr); align-items: start; gap: 6px clamp(18px,4vw,60px); }
-  .facts > div { padding-block: clamp(17px,2.2vw,30px); }
+  .facts > div, .advisory-section { display: grid; grid-template-columns: minmax(9rem, .45fr) minmax(0,1.55fr); align-items: start; gap: 6px clamp(18px,4vw,60px); }
+  .facts > div { padding-block: 14px; }
   .facts > div + div { border-top: 1px solid var(--rule); }
-  .facts dt { font-weight: 700; font-size: clamp(16px,1.45vw,21px); }
-  .facts dd, .actions li { font-size: clamp(16px,1.14vw,18px); line-height: 1.8; }
+  .facts dt { font-weight: 700; font-size: 16px; }
+  .facts dd, .actions li { font-size: 15px; line-height: 1.8; }
   .facts dd { margin: 0; max-width: 48em; }
   .facts mark { color: inherit; background: color-mix(in srgb, #efbd38 35%, var(--paper)); padding-inline: .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   :global([data-theme="dark"]) .facts mark { background: color-mix(in srgb, #946b10 53%, var(--paper)); }
   .facts a { display: inline-block; font-weight: 600; color: var(--orange); text-underline-offset: .24em; text-decoration: underline; }
-  .advisory-section { padding-block: clamp(28px,3.9vw,56px); }
+  .advisory-section { padding-block: 22px; }
   .advisory-section + .advisory-section { border-top: 1px solid var(--field-line); }
-  .advisory-section h2 { font-size: clamp(26px,2.6vw,42px); }
+  .advisory-section h2 { font-size: 20px; }
   .advisory-section header p, .editions p { color: var(--muted); margin-top: .5em; }
   .response, .timeline { display: grid; gap: .9rem; }
   .response > div, .timeline li { display: grid; grid-template-columns: minmax(7.2rem,.32fr) minmax(0,1.68fr); gap: 3px 12px; padding-bottom: .78em; border-bottom: 1px solid var(--rule); }
@@ -98,12 +98,9 @@ const headingParts = report.headingParts ?? [report.title];
   @media (max-width: 480px) { .response > div, .timeline li { grid-template-columns: 1fr; } }
   .editions li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; border-left: 1px solid var(--field-line); padding: 0 0 3px 16px; }
   .editions li + li { margin-top: 23px; }
-  .editions h3 { font-size: clamp(21px,1.85vw,29px); }
+  .editions h3 { font-size: 18px; }
   .editions .source, .editions time { font-size: .83rem; margin: 0 0 4px; }
   .download { border: 1px solid var(--field-line); border-radius: 9px; padding-inline: 14px; white-space: nowrap; }
-  @media (prefers-reduced-motion: no-preference) {
-    .meta { animation: nwn-small-arrival 620ms var(--motion-settle) 60ms backwards; }
-  }
   @media (max-width: 770px) {
     .facts > div, .advisory-section { grid-template-columns: 1fr; }
     .advisory-section { row-gap: 18px; }
