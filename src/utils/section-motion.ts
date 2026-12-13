@@ -23,7 +23,7 @@ function watch() {
     }
   }, { threshold: .1, rootMargin: '0px 0px -5px 0px' });
   for (const node of document.querySelectorAll<HTMLElement>(selector)) {
-    if (played.has(node)) continue;
+    if (played.has(node) || node.closest("[data-doc-reading]")) continue;
     // Content already in the first frame is never hidden and then replayed.
     if (node.getBoundingClientRect().top < window.innerHeight - 34) {
       played.add(node);

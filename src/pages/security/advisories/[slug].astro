@@ -1,6 +1,7 @@
 ---
 import LinkArrow from "../../../components/LinkArrow.astro";
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DocBackToTop from '../../../components/DocBackToTop.astro';
 import { securityReports, type Advisory } from '../../../data/security-reports';
 
 export const getStaticPaths = () => securityReports.map((report) => ({ params: { slug: report.slug }, props: { report } }));
@@ -55,6 +56,7 @@ const headingParts = report.headingParts ?? [report.title];
       </ol>
     </section>
   </article>
+  <DocBackToTop />
 </BaseLayout>
 
 <style>

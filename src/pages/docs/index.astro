@@ -1,6 +1,7 @@
 ---
 import LinkArrow from "../../components/LinkArrow.astro";
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocBackToTop from '../../components/DocBackToTop.astro';
 
 const docs = [
   {
@@ -46,6 +47,7 @@ const docs = [
       <div class="index-entry"><div><h3>NWBBS 安全公告</h3><p>在公告索引集中查阅发布日期、核实状态和报告版本。</p></div><a href="/security/advisories/">进入公告索引 <LinkArrow /></a></div>
     </section>
   </div>
+  <DocBackToTop />
 </BaseLayout>
 
 <style>

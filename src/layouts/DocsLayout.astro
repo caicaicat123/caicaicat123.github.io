@@ -5,13 +5,15 @@
  * 设计决定与理由：
  * - **正文列宽用 --reading（680px）**：文档的行宽与博客一致，长句不跨屏；
  *   左侧目录占 208px，整体仍在 1120px 版心内，与全站左边缘对齐。
- * - **目录用 CSS 选中态，不用 JS**：锚点滚动高亮需要 IntersectionObserver，
- *   会让首屏多一个监听器；文档是「查」的页面，目录只需要可点，不需要跟随高亮。
+ * - 目录链接保留原生锚点；滚动时标明正在阅读的章节。
+ *   左侧目录和手机横向目录共用同一选中状态，不改变锚点历史。
  * - **移动端把目录变成横向可滚动的一条**，不折叠成抽屉：
  *   文档的目录是导航而非内容，折叠起来反而要多一次点击。
  * - 锚点偏移与全站一致（global.css 的 `[id] { scroll-margin-top: 5rem }`）。
  * - 标题层级：页面 h1 → 各节 h2 → 节内 h3。目录只收 h2 与 h3。
  */
+import DocBackToTop from '../components/DocBackToTop.astro';
+
 interface TocItem {
   id: string;
   label: string;
@@ -36,10 +38,10 @@ interface Props {
 const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
 ---
 
-<div class="mx-auto max-w-6xl px-4 py-10 lg:py-14">
+<div class="mx-auto max-w-6xl px-4 py-10 lg:py-14" data-doc-reading>
   <div class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
     <!-- 左侧目录：桌面端吸顶，移动端横向滚动 -->
-    <nav class="doc-nav mb-8 lg:mb-0" aria-label="文档目录">
+    <nav class="doc-nav mb-8 lg:mb-0" aria-label="文档目录" data-doc-toc>
       <p class="section-label">目录</p>
       <ul class="flex gap-x-5 overflow-x-auto pb-2 lg:flex-col lg:gap-y-1.5 lg:overflow-visible lg:pb-0">
         {
@@ -96,7 +98,16 @@ const { title, intro, version, status = 'stable', notice, toc } = Astro.props;
   </div>
 </div>
 
+<DocBackToTop />
+
+<script>
+  import "../utils/doc-scrollspy";
+</script>
+
 <style>
+  :global(html:has([data-doc-reading])) { scroll-behavior: auto; }
+  .doc-nav a[aria-current="location"] { color: var(--orange); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .27em; }
+  .doc-nav a { transition: none; }
   /* 文档正文排版：与 .prose-nwn 同源，但标题层级更紧凑（文档小节比文章更多） */
   .doc-body {
     font-size: 15px;

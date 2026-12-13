@@ -1,0 +1,77 @@
+<a class="doc-top" href="#top" data-doc-top>
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
+    <path d="M6 9.4V2.6M2.9 5.7 6 2.6l3.1 3.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span>回到顶部</span>
+</a>
+
+<style>
+  .doc-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-width: 44px;
+    min-height: 44px;
+    width: max-content;
+    padding-inline: .75rem;
+    margin: 0 max(1rem, 6.5vw) 1rem auto;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    font-size: .875rem;
+    font-weight: 600;
+  }
+  .doc-top[hidden] { display: none; }
+  .doc-top[data-enhanced] {
+    position: fixed;
+    z-index: 7;
+    right: max(.75rem, calc(env(safe-area-inset-right, 0px) + .5rem));
+    bottom: max(.9rem, calc(env(safe-area-inset-bottom, 0px) + .7rem));
+    margin: 0;
+    box-shadow: 0 5px 15px color-mix(in srgb, var(--ink) 11%, transparent);
+  }
+  .doc-top:hover, .doc-top:focus-visible { color: var(--orange); border-color: currentColor; }
+  .doc-top:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+  .doc-top svg { flex: none; }
+  @media (max-width: 800px) {
+    .doc-top[data-enhanced] { width: 44px; padding: 0; font-size: 1.08rem; }
+    .doc-top[data-enhanced] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+</style>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('a[data-doc-top]');
+  if (link) {
+    const footerTop = document.querySelector('.stamp-footer__top');
+    link.hidden = true;
+    link.dataset.enhanced = 'true';
+    let scheduled = false;
+    const update = () => {
+      scheduled = false;
+      const bar = footerTop?.getBoundingClientRect();
+      const footerControlOnScreen = bar && bar.top < innerHeight && bar.bottom > 0;
+      const show = window.scrollY >= Math.max(400, innerHeight * .6) && !footerControlOnScreen;
+      link.hidden = !show && document.activeElement !== link;
+    };
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('pageshow', schedule);
+    link.addEventListener('blur', schedule);
+    link.addEventListener('click', () => {
+      // Leave navigation to the native link. Move keyboard focus only after it lands.
+      requestAnimationFrame(() => {
+        if (location.hash === '#top') document.getElementById('top')?.focus({ preventScroll: true });
+        schedule();
+      });
+    });
+    void document.fonts.ready.then(schedule);
+    schedule();
+  }
+</script>
