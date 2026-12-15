@@ -16,19 +16,20 @@ const toc = [
   { id: 'download', label: '下载与版本' },
   { id: 'upgrade', label: '安装与升级' },
   { id: 'configuration', label: '新版配置与样例' },
-  { id: 'mythic', label: 'MythicMobs 接入' },   { id: 'mythic-preview', label: '1.5.3 神话适配开发包' },
-  { id: 'clear-grading-rc1', label: '1.5.4-rc.1 金币与评级' },
+  { id: 'mythic', label: 'MythicMobs 接入' },
   { id: 'runtime', label: '生成与首领血量' },
   { id: 'performance', label: '准备速度配置' },
-  { id: 'what', label: '这是什么' },
+  { id: 'what', label: '内置与自建副本' },
   { id: 'commands', label: '命令与权限' },
-  { id: 'quickstart', label: '快速上手' },
-  { id: 'panels', label: '四个面板' },
+  { id: 'quickstart', label: '创建自建副本' },
+  { id: 'panels', label: '编辑器面板' },
   { id: 'markers', label: '标记的语义' },
   { id: 'entrance', label: '入口建筑' },
   { id: 'files', label: '数据与文件' },
   { id: 'limits', label: '已知限制' },
   { id: 'faq', label: '常见问题' },
+  { id: 'mythic-preview', label: '1.5.3 开发包' },
+  { id: 'clear-grading-rc1', label: '1.5.4-rc.1 候选版' },
 ];
 ---
 
@@ -38,199 +39,60 @@ const toc = [
 >
   <DocsLayout
     title="随机副本支持文档"
-    intro="以 1.5.1 正式版为基线，另附 1.5.3 神话适配开发包和 1.5.4-rc.1 候选版的专项配置说明。"
+    intro="本指南适用于 NWNDungeon 1.5.1 正式版，涵盖安装、配置、自建副本及故障排查。开发包与候选版的说明见文末。"
     version={version}
     status="stable"
     toc={toc}
   >
     <h2 id="download">下载与版本</h2>
-    <p>
-      当前正式版为 <strong>{version}</strong>，发布于 <time datetime="2026-10-24">2026 年 10 月 24 日</time>。
-      包含新版配置、备份转换、MythicMobs 5.x 可选接入，并保留内置副本、管理员自建副本及生成保护。
-      <a href="/plugins/">插件页</a>只保留一个最新版下载按钮。
-    </p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
-      <thead>
-        <tr><th>版本</th><th>包含内容</th><th>配置兼容</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>正式版 <span class="font-mono">{version}</span></td>
-          <td>新版配置 + 备份转换 + MythicMobs接入 + 原有副本功能</td>
-          <td>新安装使用新版；旧格式仍可读，可用 /nwd migrate 转换</td>
-        </tr>
-      </tbody>
-    </table></div>
-    <p>
-      完整更新记录和校验文件见 <a href={dungeonRelease.releaseUrl}>GitHub 正式发布页</a>。
-      通过 134 项离线检查、26 项新配置专项、34 项真实 Mythic 专项，以及视距/模拟距离均为 3 的隔离服 67 项自检；
-      不同服务端与插件组合仍应先在自己的测试环境验证。
-    </p>
-
-    <p>测试其他版本：<a href="#mythic-preview">1.5.3 开发包：配置、接口及回退</a> · <a href="#clear-grading-rc1">1.5.4-rc.1 候选版：金币分配与限时评级</a>。</p>
+    <p><a href={dungeonRelease.downloadUrl}>下载 {version} JAR</a> · <a href={dungeonRelease.releaseUrl}>发布说明与校验文件</a></p>
+    <p>正式版发布于 <time datetime="2026-10-24">2026 年 10 月 24 日</time>，支持内置副本、管理员自建副本、生成保护和配置迁移。MythicMobs 5.x 为可选依赖。</p>
+    <p>首次部署请从<a href="#upgrade">安装与升级</a>开始。已有服务器可直接查阅<a href="#configuration">配置示例</a>、<a href="#commands">命令与权限</a>或<a href="#faq">常见问题</a>。</p>
+    <p>其他版本仅供测试。请分别查阅 <a href="#mythic-preview">1.5.3 开发包</a>和 <a href="#clear-grading-rc1">1.5.4-rc.1 候选版</a>的配置要求。</p>
 
     <h2 id="upgrade">安装与升级</h2>
     <ol>
-      <li>备份旧 JAR 和 <code>plugins/NWNDungeon/</code> 数据目录。</li>
-      <li>完整停止服务器，替换 JAR，并移走同插件的旧 JAR，避免重复加载。</li>
-      <li>启动服务器，确认插件版本为 <span class="font-mono">{version}</span>，核对「启动配置校验完成」及各难度首领血量。</li>
-      <li>旧服执行 <code>/nwd migrate</code>，先备份再转换到 <code>dungeons/</code>；重复执行不会覆盖已有新版文件。也可暂时继续使用旧格式。</li>
-      <li>执行 <code>/nwd doctor</code>，再验证一局清波、首领血量与血条、奖励和退出。</li>
+      <li><strong>检查运行环境。</strong>插件按 Java 21 编译，声明的 API 版本为 1.21。实际 Java 版本还需满足服务端要求。</li>
+      <li><strong>停服并备份。</strong>完整停止服务器。升级前请备份原 JAR 和 <code>plugins/NWNDungeon/</code> 目录。</li>
+      <li><strong>安装插件。</strong>将新 JAR 放入 <code>plugins/</code> 目录，移出旧版 JAR，避免重复加载。</li>
+      <li><strong>启动并检查。</strong>确认日志中的版本号为 {version}，查找「启动配置校验完成」，核对各难度的首领血量。</li>
+      <li><strong>按需迁移。</strong>旧配置仍可读取。执行 <code>/nwd migrate</code> 可先备份再转换，已有的新版文件不会被覆盖。首次安装可跳过此步。</li>
+      <li><strong>验证运行情况。</strong>执行 <code>/nwd doctor</code>，再完成一局副本，检查波次推进、首领血条、奖励发放及退出流程。</li>
     </ol>
     <p class="callout">
-      换 JAR 必须完整重启。<code>/nwd reload</code>只重载配置，不能把正在运行的旧插件代码换成新版。
-      每次启动都会从磁盘加载并校验配置；校验失败会停用副本功能并保留原文件，请先按日志修正再重新启动。
+      <strong>更换 JAR 后必须完整重启。</strong><code>/nwd reload</code> 仅重载配置。若启动校验失败，插件会停用副本功能并保留原文件。请根据日志修正配置后重新启动。
     </p>
     <p>
-      API 声明为 1.21，按 Java 21 目标编译；隔离服实测为 Purpur 26.1.2-2592 / Java 25。
-      具体 Java 要求以所用服务端为准，API 声明不等于所有小版本均已逐一测试。
+      隔离测试环境为 Purpur 26.1.2-2592 和 Java 25。该版本通过 134 项离线检查、26 项配置检查、34 项 MythicMobs 检查及 67 项隔离服自检（视距与模拟距离均为 3）。其他环境请先在测试服验证。
     </p>
 
 
     <h2 id="configuration">新版配置与完整样例</h2>
-    <p>每个副本放在 <code>dungeons/副本ID.yml</code>。全局入口生成、性能和体力规则仍在 <code>config.yml</code>；新安装自动生成 iron、gold、diamond 三份新版文件。</p>
-    <p>下面可保存为 <code>dungeons/mine.yml</code>。<code>kind: generated</code>表示程序生成地图；自建地图使用<code>kind: template</code>，先用编辑器生成文件，再保留其中的 world 和 markers 信息补充关卡配置。</p>
+    <p>每个副本使用独立的 <code>dungeons/副本ID.yml</code> 文件。首次安装会生成 iron、gold 和 diamond 三份配置。入口生成、性能与体力等全局规则保存在 <code>config.yml</code> 中。</p>
+    <p>以下示例可保存为 <code>dungeons/mine.yml</code>。程序生成的地图使用 <code>kind: generated</code>。自建地图使用 <code>kind: template</code>，请先用编辑器生成文件，并在补充关卡时保留 <code>world</code> 和 <code>markers</code>。</p>
     <pre><code>{configurationExample}</code></pre>
+    <h3>房间、波次与奖励</h3>
     <ul>
-      <li>房间ID从1连续编号，name是玩家进入该关时屏幕上的Title；最后一间必须<code>boss: true</code>。</li>
-      <li>每个waves项是一波，mobs逐行写怪物名和数量，每波最多256只。首领房的waves是前置小怪波，之后自动生成guards和首领。</li>
-      <li>首领属性放在<code>boss.attributes</code>，装备和附魔放在<code>boss.equipment</code>；未写的装备保留原版生成装备，明确空手用<code>item: AIR</code>。</li>
-      <li>奖励仍为原有共享箱子规则。chance是进入候选池的概率，之后仍参与weight抽取；本版没有改成每人独立发奖。</li>
-      <li>同ID新版文件优先于旧文件；<code>enabled: false</code>禁用副本并阻止旧条目重新生效。直接删掉新版文件可能重新读到保留的旧配置。</li>
-      <li>错误编号、重复ID、非法数值会阻止整批重载，保留当前有效配置。编辑器发现文件已被外部修改时会拒绝覆盖，请先重载。</li>
+      <li><strong>房间。</strong>ID 从 1 开始连续编号。<code>name</code> 是进入房间时显示的标题。最后一间须设置 <code>boss: true</code>。自建地图的房间数须与关卡门划分的关数一致。</li>
+      <li><strong>波次。</strong><code>waves</code> 中的每项代表一波。请在 <code>mobs</code> 中逐行填写怪物名称与数量，每波最多 256 只。首领房的波次结束后，系统再生成护卫和首领。</li>
+      <li><strong>首领。</strong>在 <code>boss.attributes</code> 中设置属性，在 <code>boss.equipment</code> 中设置装备与附魔。未指定的部位保留原版装备。空手请设置 <code>item: AIR</code>。</li>
+      <li><strong>奖励。</strong>奖励箱由玩家共享。系统先按 <code>chance</code> 筛选候选物品，再按 <code>weight</code> 加权抽取。编辑器会将奖励箱写入 <code>rewards</code>，保存空箱将清空对应奖励池。</li>
     </ul>
-    <p>转换备份位于<code>config-backups/时间/</code>，旧文件保留。编辑器奖励箱直接写对应副本文件的rewards，空箱子清空对应奖励池。自建地图的rooms数量须与关卡门划分出的关数一致。</p>
+    <h3>迁移与重载</h3>
+    <p>转换备份位于 <code>config-backups/时间/</code>，旧文件会保留。同一 ID 优先读取新版配置。若需停用副本，请设置 <code>enabled: false</code>。直接删除新版文件可能使旧配置重新生效。</p>
+    <p>编号错误、ID 重复或数值无效会导致整批重载失败，当前配置仍然有效。文件在编辑期间被外部修改时，编辑器会拒绝覆盖，请先重载。</p>
     <p>更多字段与回退步骤见<a href="https://github.com/caicaicat123/nwndungeon/blob/v1.5.1/CONFIG-V2.md">新版配置手册</a>；默认文件见<a href="https://github.com/caicaicat123/nwndungeon/tree/v1.5.1/dungeons">三档副本样例</a>。</p>
 
     <h2 id="mythic">MythicMobs 接入</h2>
-    <p>安装可正常运行的MythicMobs 5.x后，波次与护卫可写<code>'MYTHIC:MineGuard': 2</code>，首领type可写<code>'MYTHIC:MineKing'</code>。ID大小写必须一致，生成等级为1。</p>
-    <p><strong>神话怪的血量、技能、装备和名称在MythicMobs中配置。</strong>副本不会用boss.attributes或equipment覆盖它；BossBar读取实体真实剩余血量及动态上限。被Mythic原版覆盖规则接管的普通类型，也会让出血量管理，并在首领初始化日志中说明来源。</p>
+    <p>确认 MythicMobs 5.x 正常运行后，波次与护卫可使用 <code>'MYTHIC:MineGuard': 2</code>，首领的 <code>type</code> 可使用 <code>'MYTHIC:MineKing'</code>。ID 区分大小写，怪物生成等级为 1。</p>
+    <p>请在 MythicMobs 中设置怪物的血量、技能、装备和名称。副本配置中的 <code>boss.attributes</code> 和 <code>boss.equipment</code> 不会覆盖这些设置。首领血条显示实体的实际剩余血量和动态上限。</p>
     <ul>
-      <li>实际验证版本为MythicMobs 5.12.1 / Purpur 26.1.2；其他5.x和全部技能包组合未逐一实测。</li>
-      <li>支持可战斗原版Mob载体，不支持玩家、盔甲架、展示实体或不能解析为战斗Mob的特殊载体。</li>
-      <li>额外召唤物不自动加入清怪名单，跨实体变身不继承旧UUID的首领身份。需要清完的怪请写入waves或guards。</li>
-      <li>神话怪失踪先找回原实体；持续失踪会异常结束并退还实扣体力，不重建技能阶段、不直接算通关。</li>
-      <li>Mythic自身也开启BossBar时可能显示两条，可在其怪物配置中关闭一条。</li>
+      <li>已验证的组合为 MythicMobs 5.12.1 与 Purpur 26.1.2。其他版本及技能包组合请先测试。</li>
+      <li>仅支持可战斗的原版生物载体，不支持玩家、盔甲架、展示实体或无法识别为战斗生物的载体。</li>
+      <li>若 MythicMobs 接管原版生物，插件会在首领初始化日志中注明血量管理来源。</li>
+      <li>额外召唤物不会自动计入清怪目标。请将必需的怪物写入 <code>waves</code> 或 <code>guards</code>。跨实体变身后，新实体不会继承原 UUID 对应的首领身份。</li>
+      <li>怪物失踪时，系统会尝试找回原实体。若持续无法找回，副本会异常结束并退还实际扣除的体力，不重建技能阶段，也不计为通关。</li>
     </ul>
-
-    <h3 id="mythic-preview">{dungeonPreview.version} 神话适配开发包</h3>
-    <p>
-      本节专用于 <strong>1.5.3 开发包</strong>，不是正式版升级通知。官网默认仍推荐 1.5.1；页面原有安装、编辑器及常见问题以 1.5.1 为基线。
-      1.5.3 保留 <code>schema-version: 2</code>，新增 <code>MM:</code> 短写法与只读工具接口；升级不会自动将旧副本的原版怪替换成神话怪。
-    </p>
-    <p>
-      <a href={dungeonPreview.releaseUrl}>发布说明</a> · <a href={dungeonPreview.downloadUrl}>下载 1.5.3 JAR</a> ·
-      <a href={dungeonPreview.sha256Url}>SHA-256 校验文件</a> · <a href={dungeonPreview.guideUrl}>配置与接口手册</a> ·
-      <a href={dungeonPreview.schemaUrl}>JSON Schema</a>。这些文件均指向本版本的发布资产。
-    </p>
-
-    <h4 id="preview-authoring">先选地图，再编写配置</h4>
-    <ol>
-      <li><strong>程序地图：</strong>在 <code>plugins/NWNDungeon/dungeons/&lt;id&gt;.yml</code> 创建 <code>kind: generated</code> 的配置，由插件生成地形。调试时先将 <code>entrance.random-generation</code> 设为 <code>false</code>，避免在新区块自然生成入口。</li>
-      <li><strong>自建模板：</strong>用 <code>/nwd edit</code> 进入编辑流程，搭建并保存模板，再编辑生成的 <code>kind: template</code> 文件。保留 <code>world</code>、<code>entrance</code>、<code>markers</code>、模板世界文件及已有 <code>registry.yml</code>；主要修改 <code>rooms</code>、<code>boss</code> 和 <code>rewards</code>。不要把程序地图示例仅改成 <code>template</code> 就直接使用。</li>
-      <li><strong>配置房间：</strong>房间 ID 从 1 连续编号，只有最后一间标记 <code>boss: true</code>。普通房间至少有一波，每波最多 256 只。首领房的 <code>waves</code> 是前置波，可以写成 <code>[]</code> 直接进入首领战；<code>boss.guards</code> 与首领同时出场。</li>
-      <li><strong>核对标记：</strong>模板需放置安全的出生点与出口，并为每波留匹配的刷怪点；用关卡门分隔房间，YAML 房间数应与关卡门划出的关数一致。按需配置检查点，并实测清场开门、死亡后回到已激活检查点、通关出口。标记方法见下文<a href="#markers">标记的语义</a>。</li>
-    </ol>
-
-    <h4 id="preview-example">最小可用示例：同一波混排原版与神话怪</h4>
-    <p>先把示例怪物保存为 MythicMobs 的 <code>Mobs/ruins.yml</code>，运行 <code>/mm reload</code>。内部 ID 区分大小写。</p>
-    <pre><code>{previewMythicExample}</code></pre>
-    <p>再把副本保存为 <code>plugins/NWNDungeon/dungeons/ruins_patrol.yml</code>。<code>MM:</code> 与 <code>MYTHIC:</code> 都可用于波次、护卫和首领；建议给带冒号的引用加引号。</p>
-    <pre><code>{previewDungeonExample}</code></pre>
-    <p>
-      神话怪的血量、技能、装备和仇恨由 MythicMobs 管理，副本血条读取实体实际生命值。引用目标须使用可战斗的原版 Mob 载体。
-      未安装 MythicMobs 时，可把波次与护卫换成原版类型，并将首领改为原版类型、配置 <code>boss.attributes.health</code>。
-      召唤物不会自动列为清场目标；删除、替换或跨世界传送首领本体的技能需逐个验证，不要假设会保留原首领的追踪。
-    </p>
-
-    <h4 id="preview-rewards">补给、个人与共享奖励</h4>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="1.5.3 奖励模式对照表"><table>
-      <thead><tr><th>用途</th><th>写法</th><th>结算方式</th></tr></thead>
-      <tbody>
-        <tr><td>共享通关箱</td><td><code>completion-mode: shared</code>、<code>weight</code>、<code>min/max</code></td><td>队伍共用箱子；可重复抽取。可选 <code>chance</code> 控制条目先进入候选池的概率，不是最终出货概率。</td></tr>
-        <tr><td>个人通关物品</td><td><code>completion-mode: personal</code>、<code>item</code>、<code>amount</code>、<code>chance</code></td><td>按通关时仍在队伍中的成员分别判断每项，不填 <code>weight</code>。例如 <code>completion: [&#123;item: DIAMOND, amount: 3, chance: 1&#125;]</code>。</td></tr>
-        <tr><td>各项独立判定的补给箱</td><td><code>supply-mode: independent</code>、<code>chance</code>、<code>min/max</code> 或 <code>amount</code></td><td>每项单独判断；<code>chance: 1</code> 为必出。未切换时仍用默认权重模式。</td></tr>
-      </tbody>
-    </table></div>
-    <p>
-      通关金币仍依赖服务器可用的 <code>eco give</code>。启用个人奖励时，先测试满背包与离线补领；不要把待发记录当作配置样例发布。
-      若发现交付中断或待核对记录，应保留奖励日志和玩家存档，确认实际到账后再处理，不要直接清空日志或重复发奖。
-    </p>
-
-    <h4 id="preview-api">只读工具接口 v1</h4>
-    <p>
-      控制台、RCON 或拥有 <code>nwd.dev</code>、<code>nwd.admin</code> 任一权限的玩家可使用；兼容旧命名空间下的对应权限。
-      每次返回一个 JSON 对象：<code>apiVersion</code> 与 <code>ok</code> 为通用字段，成功取 <code>data</code>，失败取 <code>error</code>。
-      工具只读取或检查，不写配置、不开副本。已解析的 YAML 可先用 JSON Schema 做结构检查，再以服务端检查为准。
-    </p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="1.5.3 工具命令"><table>
-      <thead><tr><th>命令</th><th>用途</th></tr></thead>
-      <tbody>
-        <tr><td><code>/nwd api status</code></td><td>查看插件版本、配置格式、MythicMobs 连接状态和支持的操作。</td></tr>
-        <tr><td><code>/nwd api mobs [页码]</code></td><td>列出当前 MythicMobs 内部 ID，从第 1 页开始，每页 20 项。</td></tr>
-        <tr><td><code>/nwd api resolve MM:RuinsScout</code></td><td>解析引用并检查其战斗实体载体。</td></tr>
-        <tr><td><code>/nwd api dungeons [页码]</code></td><td>列出磁盘中的 v2 副本 ID，包括停用项。</td></tr>
-        <tr><td><code>/nwd api check ruins_patrol</code></td><td>检查磁盘上的配置与显式神话怪引用。其他损坏配置也可能让检查报错。</td></tr>
-      </tbody>
-    </table></div>
-
-    <h4 id="preview-validation">测试、运行预算与回退</h4>
-    <ol>
-      <li><strong>先备份再安装。</strong>保留旧 JAR、插件数据目录及模板；个人奖励启用后，和对应玩家存档一起备份。停止测试服后替换 JAR，确保同一插件只有一个 JAR；启动并确认版本，再跑 <code>/nwd api status</code>。</li>
-      <li><strong>逐层检查。</strong>改怪物定义后先 <code>/mm reload</code>，写 YAML 后执行 <code>/nwd api check &lt;id&gt;</code>，通过再 <code>/nwd reload</code>，由有权限的玩家在测试服运行 <code>/nwd test ruins_patrol</code> 开新局。<code>check</code> 不验证出生落点、技能实际执行或可否通关。实测首领血条、护卫清场、检查点、掉线重连、奖励与退出。</li>
-      <li><strong>控制并发。</strong>示例 <code>settings.max-concurrent-runs: 1</code> 适合先单局验收。两种地图共用 <code>performance.max-active-runs</code> 名额，准备中也计入；<code>performance.build-budget-ms</code> 是内置建造和清理的每 tick 软预算，不会中断单个 Bukkit 操作。<code>instance.empty-recycle-minutes</code> 默认 5 分钟。先测区块加载、模板复制及多局时的 tick 耗时，再调大容量。</li>
-      <li><strong>故障回退。</strong>如果重载校验失败，先修正日志指出的字段，不要覆盖备份。若需退回 1.5.1，停服、保留一份故障现场，再恢复原 JAR 和同批备份的配置及数据；旧版不应被要求读取 <code>MM:</code>、个人奖励或其他预览版新增字段。换 JAR 必须完整重启，而不是只执行 <code>/nwd reload</code>。</li>
-    </ol>
-
-
-    <h2 id="clear-grading-rc1">1.5.4-rc.1 候选版：金币分配与限时评级</h2>
-    <p class="callout">
-      这是 <strong>1.5.4-rc.1 候选版</strong>的配置说明，不是生产服启用通知。官网正式版仍为 1.5.1；
-      请先在测试服确认所用版本，再为需要变更的副本加配置。
-    </p>
-    <p>
-      这两个选项按<strong>每个副本</strong>独立设置：发奖方式决定金币怎么分，限时评级决定是否延长实限并按通关用时调整金币。
-      给现有关卡启用时，只添加以下两个键；原有 <code>time-limit-minutes</code>、<code>money-reward</code> 和其他配置不要改。
-    </p>
-    <h3 id="rc1-config">把两个键写在哪里？</h3>
-    <p>V2 一副本一文件：在已有的 <code>dungeons/&lt;副本ID&gt;.yml</code> 的 <code>settings</code> 下加这两行：</p>
-    <pre><code>{'settings:\n  money-reward-mode: shared\n  timed-grading: true'}</code></pre>
-    <p>旧版内置生成副本：在 <code>config.yml</code> 的 <code>tiers</code> 下找到对应的档位（下例用 <code>gold</code>），将两行并入已有段落，不要再建同名段落：</p>
-    <pre><code>{'tiers:\n  gold:\n    money-reward-mode: shared\n    timed-grading: true'}</code></pre>
-
-    <h3 id="rc1-money">金币怎么分？</h3>
-    <ul>
-      <li><code>money-reward-mode: shared</code>：先计算倍率后的<strong>队伍总金币</strong>，再由符合结算资格的队友平分。不能整除的余数按每人最多一枚补足，合计不超过队伍总额。</li>
-      <li><code>money-reward-mode: per-player</code>：每名符合资格的队友各领一份<strong>倍率后的金币</strong>，不除以队伍人数。</li>
-      <li>不写这个键则沿用旧版按人结算。原有资格条件不因为更换分配方式而改变。</li>
-    </ul>
-
-    <h3 id="rc1-grading">评级看原时限，超时看实际限时</h3>
-    <p>
-      <code>timed-grading: true</code> 时，<strong>实际限时 = 原 <code>time-limit-minutes</code> × 1.5</strong>，
-      但等级仍按<strong>通关用时 ÷ 原时限</strong>计算。不要先把 YAML 的原时限乘以 1.5。
-      填 <code>false</code> 或省略则按原时限运行，不评级，也不按下表减发金币。
-    </p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="候选版通关评级与金币倍率">
-      <table>
-        <thead><tr><th scope="col">等级</th><th scope="col">通关用时占原时限</th><th scope="col">金币倍率</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">S</th><td>低于 90%</td><td>100%</td></tr>
-          <tr><th scope="row">A</th><td>90% 至低于 100%</td><td>90%</td></tr>
-          <tr><th scope="row">B</th><td>100% 至低于 110%</td><td>80%</td></tr>
-          <tr><th scope="row">C</th><td>110% 至低于 120%</td><td>75%</td></tr>
-          <tr><th scope="row">D</th><td>达到 120%，但未超过实际限时</td><td>50%</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>评级与倍率只用于<strong>成功通关</strong>的金币结算。失败或超时不产生评级金币；物品、补给与通关箱、经验和体力均不受这个倍率影响。</p>
-    <p class="callout">
-      <strong>月海演算（不代表生产配置已启用）</strong>：原时限 80 分钟，开启评级后可打到 120 分钟。
-      例如 76 分钟成功通关，76 ÷ 80 = 95%，为 A 级。基础金币 12,000 × 90% = 10,800。
-      若用 <code>shared</code>，4 名合资格队友共分 10,800，每人 <strong>2,700</strong>；
-      若用 <code>per-player</code>，则每人各得 <strong>10,800</strong>。
-    </p>
-    <p>第三方旧关卡无需为了升级补键：分别省略两键即可保持原限时、不评级、按人发奖的旧行为。两个选项也可以各自开启或保留旧值。</p>
 
     <h2 id="runtime">怪物生成与首领血量</h2>
     <ul>
@@ -282,11 +144,8 @@ performance:
       并非固定 10%。自建副本开启随机入口后也会参与权重池。
     </p>
 
-    <h2 id="what">这是什么</h2>
-    <p>
-      自1.5.0起，插件的定位是<strong>在原有内置副本之外，增加一套「管理员自建副本」体系</strong>，而不是替换内置副本。
-      两套入口共用同一棵命令树，互不影响。
-    </p>
+    <h2 id="what">内置与自建副本</h2>
+    <p>自 1.5.0 起，管理员可以在保留内置副本的同时创建独立地图。两类副本共用一套命令，入口彼此独立。</p>
     <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
       <thead>
         <tr><th>对比项</th><th>内置副本</th><th>自建副本（1.5.0 新增）</th></tr>
@@ -295,7 +154,7 @@ performance:
         <tr><td>由谁生成</td><td>插件程序按 iron / gold / diamond 三档生成</td><td>管理员在游戏内搭建</td></tr>
         <tr><td>地形</td><td>程序按槽位生成</td><td>自建的模板世界，一局一个独立世界</td></tr>
         <tr><td>入口</td><td>自然生成的遗迹</td><td>自建的门楼，或由命令贴出</td></tr>
-        <tr><td>命令</td><td><code>/dungeon ...</code></td><td>同一棵命令树（见下）</td></tr>
+        <tr><td>命令</td><td><code>/dungeon ...</code></td><td>详见<a href="#commands">命令与权限</a></td></tr>
       </tbody>
     </table></div>
 
@@ -398,14 +257,16 @@ performance:
       本文的表格是同一份内容的整理版。用 <code>/nwd help &lt;子命令&gt;</code> 可以查单条命令的参数、权限、示例与易错点。
     </p>
 
-    <h2 id="quickstart">快速上手</h2>
-    <pre><code>① /nwd edit                      → 打开副本列表面板
-② 点「新建副本」→ 在聊天里输入名字   → 进入虚空搭建世界（创造模式 + 飞行 + 自动发编辑时钟）
-③ 搭房间、放门、放箱子
-④ /nwd edit（或右键编辑时钟）      → 打开标记面板
-⑤ 依次标记：落点 → 刷怪点（选波次）→ 关卡门（看着门）→ 检查点 → 首领位 → 出口门（看着门）
-⑥ 点「保存」                      → 落盘并搬成模板
-⑦ /nwd test &lt;名字&gt;               → 自己进去打一局</code></pre>
+    <h2 id="quickstart">创建第一个自建副本</h2>
+    <ol>
+      <li>执行 <code>/nwd edit</code>，打开副本列表。</li>
+      <li>选择「新建副本」，在聊天栏输入名称。进入搭建世界后，系统会启用创造模式和飞行，并发放编辑时钟。</li>
+      <li>搭建房间，放置关卡门和奖励箱。</li>
+      <li>右键使用编辑时钟或再次执行 <code>/nwd edit</code>，打开标记面板。</li>
+      <li>依次标记落点、刷怪点、关卡门、检查点、首领位置和出口门。标记刷怪点时请选择波次，标记门时请将准星对准门。详见<a href="#markers">标记规则</a>。</li>
+      <li>选择「保存」，将当前世界保存为模板。</li>
+      <li>执行 <code>/nwd test &lt;副本名&gt;</code>，进入副本验证流程。</li>
+    </ol>
 
     <h3>编辑时钟</h3>
     <p>
@@ -413,7 +274,7 @@ performance:
       <strong>右键即可打开对应面板</strong>，保存或放弃后自动收回。因此不必反复输入命令。
     </p>
 
-    <h2 id="panels">四个面板</h2>
+    <h2 id="panels">编辑器面板</h2>
 
     <h3>面板 A · 副本列表（<code>/nwd edit</code>）</h3>
     <p>
@@ -569,8 +430,7 @@ performance:
 
     <h2 id="limits">已知限制与注意事项</h2>
     <p>
-      本版已提供一个副本一个YAML、数字房间ID、关卡Title和首领属性装备分区；奖励继续沿用共享箱子规则。
-      以下边界需要服主了解：
+      正式版仍采用共享奖励箱。部署前请核对以下限制，尤其是检查点、玩家离线及重启后的恢复行为。
     </p>
     <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
       <thead>
@@ -612,31 +472,138 @@ performance:
     </table></div>
 
     <h2 id="faq">常见问题</h2>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
-      <thead>
-        <tr><th>问题</th><th>回答</th></tr>
-      </thead>
+    <h3>副本异常退出，如何查找原因？</h3>
+    <p>检查 <code>plugins/NWNDungeon/diagnostics/failures.log</code> 和上一份轮转日志。反馈时请附插件版本、报错前后的日志与相关配置片段，提交前请遮盖密钥和个人信息。</p>
+    <h3>首领血量为什么与配置不一致？</h3>
+    <p>请先完整重启服务器，确认已加载 {version} 并新开一局。若首领由 MythicMobs 管理，请修改其 <code>Health</code>；原版首领请修改副本文件中的 <code>boss.attributes.health</code>。</p>
+    <p>如需区分初始血量和实际受伤情况，可在 <code>config.yml</code> 中启用 <code>diagnostics.boss-health-trace</code>，然后查看 <code>boss-health.log</code>。</p>
+    <h3>修改旧配置后为何没有生效？</h3>
+    <p>同一 ID 优先使用新版文件。请编辑 <code>dungeons/</code> 中对应的 YAML 文件。再次执行 <code>/nwd migrate</code> 不会覆盖现有新版文件。</p>
+    <h3>如何使用新版编辑器？</h3>
+    <p>旧编辑器 <code>/dungeon edit</code> 已停用。请执行 <code>/nwd edit</code>。原有 <code>/dungeon</code> 命令以及 iron、gold、diamond 三档内置副本仍可使用。</p>
+    <h3>执行 <code>/nwd spawn A</code> 后为何出现两座建筑？</h3>
+    <p>请检查保存的入口结构是否包含多座建筑。确认后，可选择「删除这份入口结构」并重新搭建。</p>
+    <h3>玩家如何进入自建副本？</h3>
+    <p>玩家通过副本入口进入。自建副本与内置副本共用体力和结算规则。</p>
+
+    <h2 id="mythic-preview">{dungeonPreview.version} 开发包 · MythicMobs 扩展</h2>
+    <p>
+      以下功能仅适用于 <strong>1.5.3 开发包</strong>。请在测试环境中验证配置。
+      1.5.3 保留 <code>schema-version: 2</code>，新增 <code>MM:</code> 短写法与只读工具接口；升级不会自动将旧副本的原版怪替换成神话怪。
+    </p>
+    <p>
+      <a href={dungeonPreview.releaseUrl}>发布说明</a> · <a href={dungeonPreview.downloadUrl}>下载 1.5.3 JAR</a> ·
+      <a href={dungeonPreview.sha256Url}>SHA-256 校验文件</a> · <a href={dungeonPreview.guideUrl}>配置与接口手册</a> ·
+      <a href={dungeonPreview.schemaUrl}>JSON Schema</a>。这些文件均指向本版本的发布资产。
+    </p>
+
+    <h4 id="preview-authoring">先选地图，再编写配置</h4>
+    <ol>
+      <li><strong>程序地图：</strong>在 <code>plugins/NWNDungeon/dungeons/&lt;id&gt;.yml</code> 创建 <code>kind: generated</code> 的配置，由插件生成地形。调试时先将 <code>entrance.random-generation</code> 设为 <code>false</code>，避免在新区块自然生成入口。</li>
+      <li><strong>自建模板：</strong>用 <code>/nwd edit</code> 进入编辑流程，搭建并保存模板，再编辑生成的 <code>kind: template</code> 文件。保留 <code>world</code>、<code>entrance</code>、<code>markers</code>、模板世界文件及已有 <code>registry.yml</code>；主要修改 <code>rooms</code>、<code>boss</code> 和 <code>rewards</code>。不要把程序地图示例仅改成 <code>template</code> 就直接使用。</li>
+      <li><strong>配置房间：</strong>房间 ID 从 1 连续编号，只有最后一间标记 <code>boss: true</code>。普通房间至少有一波，每波最多 256 只。首领房的 <code>waves</code> 是前置波，可以写成 <code>[]</code> 直接进入首领战；<code>boss.guards</code> 与首领同时出场。</li>
+      <li><strong>核对标记：</strong>模板需放置安全的出生点与出口，并为每波留匹配的刷怪点；用关卡门分隔房间，YAML 房间数应与关卡门划出的关数一致。按需配置检查点，并实测清场开门、死亡后回到已激活检查点、通关出口。标记方法见<a href="#markers">标记的语义</a>。</li>
+    </ol>
+
+    <h4 id="preview-example">最小可用示例：同一波混排原版与神话怪</h4>
+    <p>先把示例怪物保存为 MythicMobs 的 <code>Mobs/ruins.yml</code>，运行 <code>/mm reload</code>。内部 ID 区分大小写。</p>
+    <pre><code>{previewMythicExample}</code></pre>
+    <p>再把副本保存为 <code>plugins/NWNDungeon/dungeons/ruins_patrol.yml</code>。<code>MM:</code> 与 <code>MYTHIC:</code> 都可用于波次、护卫和首领；建议给带冒号的引用加引号。</p>
+    <pre><code>{previewDungeonExample}</code></pre>
+    <p>
+      神话怪的血量、技能、装备和仇恨由 MythicMobs 管理，副本血条读取实体实际生命值。引用目标须使用可战斗的原版 Mob 载体。
+      未安装 MythicMobs 时，可把波次与护卫换成原版类型，并将首领改为原版类型、配置 <code>boss.attributes.health</code>。
+      召唤物不会自动列为清场目标；删除、替换或跨世界传送首领本体的技能需逐个验证，不要假设会保留原首领的追踪。
+    </p>
+
+    <h4 id="preview-rewards">补给、个人与共享奖励</h4>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="1.5.3 奖励模式对照表"><table>
+      <thead><tr><th>用途</th><th>写法</th><th>结算方式</th></tr></thead>
       <tbody>
-        <tr><td>仍出现副本异常退出，控制台却没找到原因？</td><td>查看 <code>plugins/NWNDungeon/diagnostics/failures.log</code>及上一份轮转日志。反馈时附版本、报错前后日志和配置片段，不要只贴“异常退出”的聊天提示</td></tr>
-        <tr><td>首领显示60或277/800，与配置不同？</td><td>先确认已完整重启加载1.5.1并新开一局；检查是否被Mythic接管。神话怪请改Mythic的Health，原版首领改副本文件的boss.attributes.health。需区分出生血量与真实受伤，可开启config.yml的diagnostics.boss-health-trace，查看boss-health.log</td></tr>
-        <tr><td>改旧文件却不生效？</td><td>同ID新版文件优先；请编辑dungeons目录中的对应YAML。/nwd migrate不会覆盖已有新版文件</td></tr>
-        <tr>
-          <td><code>/dungeon edit</code> 提示已退役？</td>
-          <td>正常。早期的半成品编辑器已被 <code>/nwd edit</code> 取代</td>
-        </tr>
-        <tr>
-          <td>原来的 <code>/dungeon</code> 还能用吗？</td>
-          <td>能用。内置副本（iron / gold / diamond）保留不变，自建副本是新增的一套</td>
-        </tr>
-        <tr>
-          <td>执行 <code>/nwd spawn A</code> 后出现两座建筑</td>
-          <td>保存的入口结构里包含不止一座，用「删除这份入口结构」重建</td>
-        </tr>
-        <tr>
-          <td>自建副本能给玩家用吗？</td>
-          <td>可以。玩家通过入口进入，与内置副本共用体力、结算等规则</td>
-        </tr>
+        <tr><td>共享通关箱</td><td><code>completion-mode: shared</code>、<code>weight</code>、<code>min/max</code></td><td>队伍共用箱子；可重复抽取。可选 <code>chance</code> 控制条目先进入候选池的概率，不是最终出货概率。</td></tr>
+        <tr><td>个人通关物品</td><td><code>completion-mode: personal</code>、<code>item</code>、<code>amount</code>、<code>chance</code></td><td>按通关时仍在队伍中的成员分别判断每项，不填 <code>weight</code>。例如 <code>completion: [&#123;item: DIAMOND, amount: 3, chance: 1&#125;]</code>。</td></tr>
+        <tr><td>各项独立判定的补给箱</td><td><code>supply-mode: independent</code>、<code>chance</code>、<code>min/max</code> 或 <code>amount</code></td><td>每项单独判断；<code>chance: 1</code> 为必出。未切换时仍用默认权重模式。</td></tr>
       </tbody>
     </table></div>
+    <p>
+      通关金币仍依赖服务器可用的 <code>eco give</code>。启用个人奖励时，先测试满背包与离线补领；不要把待发记录当作配置样例发布。
+      若发现交付中断或待核对记录，应保留奖励日志和玩家存档，确认实际到账后再处理，不要直接清空日志或重复发奖。
+    </p>
+
+    <h4 id="preview-api">只读工具接口 v1</h4>
+    <p>
+      控制台、RCON 或拥有 <code>nwd.dev</code>、<code>nwd.admin</code> 任一权限的玩家可使用；兼容旧命名空间下的对应权限。
+      每次返回一个 JSON 对象：<code>apiVersion</code> 与 <code>ok</code> 为通用字段，成功取 <code>data</code>，失败取 <code>error</code>。
+      工具只读取或检查，不写配置、不开副本。已解析的 YAML 可先用 JSON Schema 做结构检查，再以服务端检查为准。
+    </p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="1.5.3 工具命令"><table>
+      <thead><tr><th>命令</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>/nwd api status</code></td><td>查看插件版本、配置格式、MythicMobs 连接状态和支持的操作。</td></tr>
+        <tr><td><code>/nwd api mobs [页码]</code></td><td>列出当前 MythicMobs 内部 ID，从第 1 页开始，每页 20 项。</td></tr>
+        <tr><td><code>/nwd api resolve MM:RuinsScout</code></td><td>解析引用并检查其战斗实体载体。</td></tr>
+        <tr><td><code>/nwd api dungeons [页码]</code></td><td>列出磁盘中的 v2 副本 ID，包括停用项。</td></tr>
+        <tr><td><code>/nwd api check ruins_patrol</code></td><td>检查磁盘上的配置与显式神话怪引用。其他损坏配置也可能让检查报错。</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4 id="preview-validation">测试、运行预算与回退</h4>
+    <ol>
+      <li><strong>先备份再安装。</strong>保留旧 JAR、插件数据目录及模板；个人奖励启用后，和对应玩家存档一起备份。停止测试服后替换 JAR，确保同一插件只有一个 JAR；启动并确认版本，再跑 <code>/nwd api status</code>。</li>
+      <li><strong>逐层检查。</strong>改怪物定义后先 <code>/mm reload</code>，写 YAML 后执行 <code>/nwd api check &lt;id&gt;</code>，通过再 <code>/nwd reload</code>，由有权限的玩家在测试服运行 <code>/nwd test ruins_patrol</code> 开新局。<code>check</code> 不验证出生落点、技能实际执行或可否通关。实测首领血条、护卫清场、检查点、掉线重连、奖励与退出。</li>
+      <li><strong>控制并发。</strong>示例 <code>settings.max-concurrent-runs: 1</code> 适合先单局验收。两种地图共用 <code>performance.max-active-runs</code> 名额，准备中也计入；<code>performance.build-budget-ms</code> 是内置建造和清理的每 tick 软预算，不会中断单个 Bukkit 操作。<code>instance.empty-recycle-minutes</code> 默认 5 分钟。先测区块加载、模板复制及多局时的 tick 耗时，再调大容量。</li>
+      <li><strong>故障回退。</strong>如果重载校验失败，先修正日志指出的字段，不要覆盖备份。若需退回 1.5.1，停服、保留一份故障现场，再恢复原 JAR 和同批备份的配置及数据；旧版不应被要求读取 <code>MM:</code>、个人奖励或其他预览版新增字段。换 JAR 必须完整重启，而不是只执行 <code>/nwd reload</code>。</li>
+    </ol>
+
+
+    <h2 id="clear-grading-rc1">1.5.4-rc.1 候选版：金币分配与限时评级</h2>
+    <p class="callout">
+      以下设置仅适用于 <strong>1.5.4-rc.1 候选版</strong>。
+      请先在测试服确认所用版本，再为需要变更的副本加配置。
+    </p>
+    <p>
+      这两个选项按<strong>每个副本</strong>独立设置：发奖方式决定金币怎么分，限时评级决定是否延长实限并按通关用时调整金币。
+      给现有关卡启用时，只添加以下两个键；原有 <code>time-limit-minutes</code>、<code>money-reward</code> 和其他配置不要改。
+    </p>
+    <h3 id="rc1-config">配置位置</h3>
+    <p>V2 一副本一文件：在已有的 <code>dungeons/&lt;副本ID&gt;.yml</code> 的 <code>settings</code> 下加这两行：</p>
+    <pre><code>{'settings:\n  money-reward-mode: shared\n  timed-grading: true'}</code></pre>
+    <p>旧版内置生成副本：在 <code>config.yml</code> 的 <code>tiers</code> 下找到对应的档位（下例用 <code>gold</code>），将两行并入已有段落，不要再建同名段落：</p>
+    <pre><code>{'tiers:\n  gold:\n    money-reward-mode: shared\n    timed-grading: true'}</code></pre>
+
+    <h3 id="rc1-money">金币分配方式</h3>
+    <ul>
+      <li><code>money-reward-mode: shared</code>：先计算倍率后的<strong>队伍总金币</strong>，再由符合结算资格的队友平分。不能整除的余数按每人最多一枚补足，合计不超过队伍总额。</li>
+      <li><code>money-reward-mode: per-player</code>：每名符合资格的队友各领一份<strong>倍率后的金币</strong>，不除以队伍人数。</li>
+      <li>不写这个键则沿用旧版按人结算。原有资格条件不因为更换分配方式而改变。</li>
+    </ul>
+
+    <h3 id="rc1-grading">评级看原时限，超时看实际限时</h3>
+    <p>
+      <code>timed-grading: true</code> 时，<strong>实际限时 = 原 <code>time-limit-minutes</code> × 1.5</strong>，
+      但等级仍按<strong>通关用时 ÷ 原时限</strong>计算。不要先把 YAML 的原时限乘以 1.5。
+      填 <code>false</code> 或省略则按原时限运行，不评级，也不按下表减发金币。
+    </p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="候选版通关评级与金币倍率">
+      <table>
+        <thead><tr><th scope="col">等级</th><th scope="col">通关用时占原时限</th><th scope="col">金币倍率</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">S</th><td>低于 90%</td><td>100%</td></tr>
+          <tr><th scope="row">A</th><td>90% 至低于 100%</td><td>90%</td></tr>
+          <tr><th scope="row">B</th><td>100% 至低于 110%</td><td>80%</td></tr>
+          <tr><th scope="row">C</th><td>110% 至低于 120%</td><td>75%</td></tr>
+          <tr><th scope="row">D</th><td>达到 120%，但未超过实际限时</td><td>50%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>评级与倍率只用于<strong>成功通关</strong>的金币结算。失败或超时不产生评级金币；物品、补给与通关箱、经验和体力均不受这个倍率影响。</p>
+    <p class="callout">
+      <strong>计算示例（月海副本，实际配置以服务器为准）</strong>：原时限 80 分钟，开启评级后可打到 120 分钟。
+      例如 76 分钟成功通关，76 ÷ 80 = 95%，为 A 级。基础金币 12,000 × 90% = 10,800。
+      若用 <code>shared</code>，4 名合资格队友共分 10,800，每人 <strong>2,700</strong>；
+      若用 <code>per-player</code>，则每人各得 <strong>10,800</strong>。
+    </p>
+    <p>第三方旧关卡无需为了升级补键：分别省略两键即可保持原限时、不评级、按人发奖的旧行为。两个选项也可以各自开启或保留旧值。</p>
+
   </DocsLayout>
 </BaseLayout>

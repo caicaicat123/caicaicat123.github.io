@@ -70,8 +70,6 @@ body.page-minecraft main .site-facts{margin-top:4vw;border:none;padding:0;backgr
 .plugin-art{width:100%;aspect-ratio:2.25;object-fit:cover;border-radius:12px;margin-bottom:24px}
 
 body.page-plugins article.card h3{font-size:28px}
-body.page-plugins main .doc-nav a{display:block;padding:6px 8px}
-body.page-plugins main .doc-nav a:hover{color:var(--color-primary);background:var(--tile)}
 body.page-plugins main header h1,body.page-blog main article header h1{font-size:clamp(30px,3.5vw,55px);line-height:1.35}
 body.page-blog main article.card h3{font-size:clamp(21px,1.7vw,28px);line-height:1.42}
 body.page-blog main article.card{padding:clamp(22px,2.4vw,44px)}
@@ -85,7 +83,6 @@ body.page-services main .services-hero h1{font-size:clamp(32px,4.9vw,76px)}
 body.page-services .services-project__glyph{box-shadow:none;border-radius:12px}
 body.page-services .services-hero__inner{gap:4vw}
 body.page-services .services-projects{margin-top:28px}
-@media(min-width:1024px){.doc-nav{position:sticky;top:115px;align-self:start;max-height:calc(100vh - 135px);overflow:auto}}
 @media(max-width:900px){
  main .site-hero__split,.site-hero--plugins>.max-w-6xl{grid-template-columns:1fr}
  .site-hero--plugins p.text-muted{margin-top:20px}

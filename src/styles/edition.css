@@ -75,7 +75,9 @@ body.page-about main .max-w-reading:before{height:auto;aspect-ratio:3;mix-blend-
 body.page-contact main .card h2{font-size:22px}
 body.page-roadmap main article{padding-bottom:24px}
 body.page-roadmap main article h3{font-size:clamp(21px,2vw,30px)}
-body.page-privacy main .section-heading h2{font-size:26px}
+body.page-privacy.site-redesign main .doc-lead h1{font-size:clamp(30px,3vw,42px)}
+body.site-redesign main [data-doc-reading] .doc-body h2{font-size:clamp(20px,1.6vw,24px);line-height:1.45;letter-spacing:0}
+body.site-redesign main [data-doc-reading] .doc-body h3{font:600 17px/1.55 var(--font-a);letter-spacing:0}
 body.page-status main :is(.status-panel,.status-banner){border-radius:8px}
 body.page-status main .status-section-title{font-size:clamp(21px,2vw,30px)}
 .lost-print{width:90%;margin-bottom:40px}

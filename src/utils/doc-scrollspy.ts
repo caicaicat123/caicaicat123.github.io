@@ -27,6 +27,13 @@ if (reader) {
     if (!current) return;
     current.setAttribute('aria-current','location');
 
+    if (nav && nav.scrollHeight > nav.clientHeight) {
+      const bounds = nav.getBoundingClientRect();
+      const active = current.getBoundingClientRect();
+      if (active.bottom > bounds.bottom) nav.scrollTop += active.bottom - bounds.bottom + 8;
+      else if (active.top < bounds.top) nav.scrollTop -= bounds.top - active.top + 8;
+    }
+
     // The existing mobile strip only adjusts horizontally; never pull the page away
     // from the heading (as scrollIntoView would).
     if (list && list.scrollWidth > list.clientWidth) {
