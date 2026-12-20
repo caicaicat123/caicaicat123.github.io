@@ -1,0 +1,23 @@
+/* The original Simplified Chinese layout and art stay unchanged. */
+.a-tools #language-button{min-width:40px;min-height:44px}
+:lang(en) .a-name{white-space:nowrap;letter-spacing:-.03em}
+html:lang(en) body.site-redesign{--display:Georgia,'Times New Roman',serif}
+html:lang(ja) body.site-redesign{--display:'Yu Mincho','Hiragino Mincho ProN','Noto Serif CJK JP',serif}
+html:lang(ko) body.site-redesign{--display:'Batang','AppleMyungjo','Noto Serif CJK KR',serif;word-break:keep-all;overflow-wrap:anywhere}
+html:lang(zh-Hant) body.site-redesign{--display:'Noto Serif TC','Songti TC','PMingLiU',serif}
+:where(html:not(:lang(zh-CN))) .a-nav .a-tools{gap:clamp(2px,.65vw,12px)}
+html:not(:lang(zh-CN)) .a-nav #a-links{gap:clamp(8px,1.25vw,22px)}
+html:not(:lang(zh-CN)) .a-nav #a-links a{white-space:normal}
+@media (min-width:801px) and (max-width:1150px){
+ html:not(:lang(zh-CN)) .a-nav .field-nav-join{display:none}
+ html:not(:lang(zh-CN)) .a-nav #a-links{gap:12px;font-size:14px}
+}
+@media(max-width:800px){html:not(:lang(zh-CN)) .a-nav .field-nav-join{display:none}}
+@media(max-width:480px){html:not(:lang(zh-CN)) .a-nav .a-name{font-size:15px;gap:4px}.a-nav .a-tools{gap:3px}
+ html:not(:lang(zh-CN)) .a-nav .a-name img{width:20px}}
+@media(max-width:355px){html:not(:lang(zh-CN)) .a-nav .a-name{white-space:normal;line-height:1.06;max-width:8.5rem}
+ .a-tools #language-button{min-width:36px}}
+
+
+/* The original security archive link forced narrow translations outside the viewport. */
+html:not(:lang(zh-CN)) .security #report .archive-link a{white-space:normal;overflow-wrap:anywhere}

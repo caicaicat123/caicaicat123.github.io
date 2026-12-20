@@ -21,7 +21,8 @@ const toneClass = tone === 'primary' ? 'btn btn-accent' : 'btn btn-standard';
 )}
 
 <script>
-  const timers = new WeakMap<HTMLButtonElement, number>();
+import {textFor} from "../utils/text-for";
+const timers = new WeakMap<HTMLButtonElement, number>();
   document.addEventListener('click', async (event) => {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest<HTMLButtonElement>('button[data-copy]');
@@ -31,7 +32,7 @@ const toneClass = tone === 'primary' ? 'btn btn-accent' : 'btn btn-standard';
     const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
     const input = button.dataset.copyInput && document.getElementById(button.dataset.copyInput);
     if (!label) return;
-    label.dataset.default ??= label.textContent ?? '复制';
+    label.dataset.default ??= label.textContent ?? textFor("复制");
     window.clearTimeout(timers.get(button));
     let copied = false;
     try {
@@ -55,12 +56,13 @@ const toneClass = tone === 'primary' ? 'btn btn-accent' : 'btn btn-standard';
       if (copied || manual !== input) button.focus({ preventScroll: true });
     }
     button.dataset.copied = String(copied);
-    label.textContent = copied ? '已复制' : '请手动复制';
-    if (status) status.textContent = copied ? (button.dataset.copyInput === 'server-ip' ? '服务器地址已复制' : '已复制到剪贴板') : `未能自动复制，请手动复制 ${value}`;
+    label.textContent = copied ? textFor("已复制") : textFor("请手动复制");
+    if (status) status.textContent = copied ? (button.dataset.copyInput === 'server-ip' ? textFor("服务器地址已复制") : textFor("已复制到剪贴板")) : textFor("未能自动复制，请手动复制 {0}", value);
     timers.set(button, window.setTimeout(() => {
       delete button.dataset.copied;
-      label.textContent = label.dataset.default ?? '复制';
+      label.textContent = label.dataset.default ?? textFor("复制");
       if (status) status.textContent = '';
     }, 2400));
   });
+
 </script>

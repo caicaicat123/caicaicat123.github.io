@@ -1,0 +1,5 @@
+Contact: mailto:support@nwbbs.cn
+Expires: 2027-12-19T00:00:00Z
+Preferred-Languages: zh-CN, en
+Canonical: https://nwbbs.cn/.well-known/security.txt
+Policy: https://nwbbs.cn/security/#report

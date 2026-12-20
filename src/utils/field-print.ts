@@ -1,3 +1,4 @@
+import {textFor} from './text-for';
 export type PrintTheme = 'light' | 'dark';
 
 export const FIELD_PRINTS = {
@@ -15,7 +16,7 @@ export function decodePrint(theme: PrintTheme, small: boolean, priority: 'high' 
   const known = ready.get(url);
   if (known) return known;
   const image = new Image(1440, 480);
-  image.alt = FIELD_PRINT_ALT;
+  image.alt = textFor(FIELD_PRINT_ALT);
   image.className = 'valley-print';
   image.fetchPriority = priority;
   image.decoding = 'async';

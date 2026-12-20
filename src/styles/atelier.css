@@ -110,7 +110,7 @@ body.site-redesign{--font-a:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHe
  #a-toggle{display:grid;gap:5px;padding:12px 0 12px 4px}
  #a-toggle i{display:block;width:21px;height:1.5px;background:var(--ink)}
  .a-nav nav{display:none;position:absolute;top:100%;width:100%;background:var(--paper);border:1px solid var(--rule);padding:20px;box-shadow:0 14px 30px #18171510;border-radius:15px}
- .a-nav:has([aria-expanded=true]) nav{display:grid}
+ .a-nav:has(#a-toggle[aria-expanded=true]) nav{display:grid}
  .a-nav details div{position:static;border:0;box-shadow:none;padding:0}
  .a-nav summary{justify-content:space-between}
  .a-nav .a-dark{height:34px;font-size:12px;padding-inline:13px}

@@ -156,3 +156,16 @@ const description =
     items={pluginFaqs}
   />
 </BaseLayout>
+
+<style>
+  /* Keep the introduction with its heading, not in a separate desktop column. */
+  .plugin-lead {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    row-gap: clamp(4px, .8vw, 12px);
+  }
+  .plugin-lead > p {
+    margin-block: 0;
+    text-align: start;
+  }
+</style>

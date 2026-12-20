@@ -1,4 +1,5 @@
 ---
+import LanguagePicker from './LanguagePicker.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { site } from '../data/site';
 const path = Astro.url.pathname;
@@ -18,17 +19,18 @@ const isCurrent = (url: string) => path.startsWith(url);
       <div>{group.map(([label,url])=><a href={url} aria-current={isCurrent(url) ? 'page' : undefined}>{label}</a>)}</div>
     </details>
   </nav>
-  <div class="a-tools"><ThemeToggle/><a class="a-dark field-nav-join" href="/minecraft/#connect">入服指南</a>
+  <div class="a-tools"><LanguagePicker/><ThemeToggle/><a class="a-dark field-nav-join" href="/minecraft/#connect">入服指南</a>
     <button id="a-toggle" type="button" aria-expanded="false" aria-controls="a-links" aria-label="展开导航"><i></i><i></i></button>
   </div>
 </header>
 
 <script>
- const nav = document.querySelector<HTMLElement>('.a-nav');
+import {textFor} from "../utils/text-for";
+const nav = document.querySelector<HTMLElement>('.a-nav');
  const menu = document.querySelector<HTMLButtonElement>('#a-toggle');
  function setOpen(open: boolean) {
    menu?.setAttribute('aria-expanded', String(open));
-   menu?.setAttribute('aria-label', open ? '收起导航' : '展开导航');
+   menu?.setAttribute('aria-label', open ? textFor("收起导航") : textFor("展开导航"));
    if (!open) nav?.querySelectorAll('details').forEach(el=>el.open = false);
  }
  menu?.addEventListener('click', () => {
@@ -48,6 +50,7 @@ const isCurrent = (url: string) => path.startsWith(url);
    setOpen(false);
    (mobileOpen ? menu : (opened as HTMLElement | null))?.focus();
  });
+
 </script>
 
 <style>

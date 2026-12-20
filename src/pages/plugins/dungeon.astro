@@ -550,7 +550,7 @@ performance:
     <h4 id="preview-validation">测试、运行预算与回退</h4>
     <ol>
       <li><strong>先备份再安装。</strong>保留旧 JAR、插件数据目录及模板；个人奖励启用后，和对应玩家存档一起备份。停止测试服后替换 JAR，确保同一插件只有一个 JAR；启动并确认版本，再跑 <code>/nwd api status</code>。</li>
-      <li><strong>逐层检查。</strong>改怪物定义后先 <code>/mm reload</code>，写 YAML 后执行 <code>/nwd api check &lt;id&gt;</code>，通过再 <code>/nwd reload</code>，由有权限的玩家在测试服运行 <code>/nwd test ruins_patrol</code> 开新局。<code>check</code> 不验证出生落点、技能实际执行或可否通关。实测首领血条、护卫清场、检查点、掉线重连、奖励与退出。</li>
+      <li><strong>逐层检查。</strong> 改怪物定义后先 <code>/mm reload</code>，写 YAML 后执行 <code>/nwd api check &lt;id&gt;</code>，通过再 <code>/nwd reload</code>，由有权限的玩家在测试服运行 <code>/nwd test ruins_patrol</code> 开新局。 <code>check</code> 不验证出生落点、技能实际执行或可否通关。实测首领血条、护卫清场、检查点、掉线重连、奖励与退出。</li>
       <li><strong>控制并发。</strong>示例 <code>settings.max-concurrent-runs: 1</code> 适合先单局验收。两种地图共用 <code>performance.max-active-runs</code> 名额，准备中也计入；<code>performance.build-budget-ms</code> 是内置建造和清理的每 tick 软预算，不会中断单个 Bukkit 操作。<code>instance.empty-recycle-minutes</code> 默认 5 分钟。先测区块加载、模板复制及多局时的 tick 耗时，再调大容量。</li>
       <li><strong>故障回退。</strong>如果重载校验失败，先修正日志指出的字段，不要覆盖备份。若需退回 1.5.1，停服、保留一份故障现场，再恢复原 JAR 和同批备份的配置及数据；旧版不应被要求读取 <code>MM:</code>、个人奖励或其他预览版新增字段。换 JAR 必须完整重启，而不是只执行 <code>/nwd reload</code>。</li>
     </ol>

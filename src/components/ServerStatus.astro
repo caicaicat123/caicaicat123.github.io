@@ -103,7 +103,8 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
 }
 
 <script>
-  type Status = {
+import {textFor} from "../utils/text-for";
+type Status = {
     online: boolean;
     now: number | null;
     max: number | null;
@@ -171,9 +172,9 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
     const days = Math.floor(ms / 86_400_000);
     const hours = Math.floor((ms % 86_400_000) / 3_600_000);
     const minutes = Math.floor((ms % 3_600_000) / 60_000);
-    if (days > 0) return `${days} 天 ${hours} 小时`;
-    if (hours > 0) return `${hours} 小时 ${minutes} 分`;
-    return `${minutes} 分`;
+    if (days > 0) return textFor("{0} 天 {1} 小时", days, hours);
+    if (hours > 0) return textFor("{0} 小时 {1} 分", hours, minutes);
+    return textFor("{0} 分", minutes);
   }
 
   function readCache(ip: string, port: string): Status | null {
@@ -234,7 +235,7 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
     const note = root.querySelector('[data-note]');
 
     if (latency !== null) setText(root, '[data-latency]', `${Math.round(latency)} ms`);
-    setText(root, '[data-checked]', new Date().toLocaleTimeString('zh-CN', { hour12: false }));
+    setText(root, '[data-checked]', new Date().toLocaleTimeString(document.documentElement.lang, { hour12: false }));
     if (status.serverName) setText(root, '[data-server-name]', status.serverName);
     const uptime = formatUptime(status.uptimeMs);
     if (uptime) setText(root, '[data-uptime]', uptime);
@@ -244,7 +245,7 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
       dot?.classList.add('status-online');
       // 材质色钩子：在线时人数与状态点转草绿（见 global.css 的 --m-grass）
       root.setAttribute('data-material', 'online');
-      setText(root, '[data-status-text]', '在线');
+      setText(root, '[data-status-text]', textFor("在线"));
       setText(root, '[data-online]', String(status.now ?? 0));
       setText(root, '[data-max]', String(status.max ?? '—'));
       note?.classList.add('hidden');
@@ -252,11 +253,11 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
       dot?.classList.remove('status-online');
       dot?.classList.add('status-offline');
       root.setAttribute('data-material', 'offline');
-      setText(root, '[data-status-text]', '未响应');
+      setText(root, '[data-status-text]', textFor("未响应"));
       setText(root, '[data-online]', '—');
       setText(root, '[data-max]', '—');
       if (note) {
-        note.textContent = '查询服务没有拿到服务器响应：可能未开服，也可能只对特定网络开放。';
+        note.textContent = textFor("查询服务没有拿到服务器响应：可能未开服，也可能只对特定网络开放。");
         note.classList.remove('hidden');
       }
     }
@@ -278,7 +279,7 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
       }
     }
 
-    setText(root, '[data-status-text]', '查询中…');
+    setText(root, '[data-status-text]', textFor("查询中…"));
     note?.classList.add('hidden');
     if (button instanceof HTMLButtonElement) button.disabled = true;
 
@@ -291,11 +292,11 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
       dot?.classList.remove('status-online');
       dot?.classList.add('status-offline');
       root.setAttribute('data-material', 'offline');
-      setText(root, '[data-status-text]', '暂时无法查询');
+      setText(root, '[data-status-text]', textFor("暂时无法查询"));
       setText(root, '[data-online]', '—');
       setText(root, '[data-max]', '—');
       if (note) {
-        note.textContent = '查询服务暂时不可用，稍后再试，或点下方按钮重试。';
+        note.textContent = textFor("查询服务暂时不可用，稍后再试，或点下方按钮重试。");
         note.classList.remove('hidden');
       }
     } finally {
@@ -308,4 +309,5 @@ const address = isPlaceholder(port) ? javaIp : `${javaIp}:${port}`;
     // 手动刷新走一次真实查询，不吃缓存
     node.querySelector('[data-refresh]')?.addEventListener('click', () => queryStatus(node, true));
   });
+
 </script>

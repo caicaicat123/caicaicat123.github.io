@@ -1,0 +1,40 @@
+---
+const path=Astro.url.pathname;
+const choices=[['zh-CN','','简体中文'],['zh-Hant','zh-hant','繁體中文'],['en','en','English'],['ja','ja','日本語'],['ko','ko','한국어']];
+---
+<div class="language-switch">
+  <button type="button" id="language-button" aria-controls="language-options" aria-expanded="false" aria-label="切换语言" title="切换语言">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>
+  </button>
+  <ul id="language-options" hidden aria-labelledby="language-button" translate="no">
+  {choices.map(([lang,prefix,name])=><li><a href={(prefix?'/'+prefix:'')+path} hreflang={lang} lang={lang} data-lang-choice={lang}>{name}</a></li>)}
+  </ul>
+</div>
+<script>
+ const pick=document.querySelector<HTMLElement>('.language-switch');
+ const button=pick?.querySelector<HTMLButtonElement>('button');
+ const list=pick?.querySelector<HTMLUListElement>('ul');
+ const options=Array.from(pick?.querySelectorAll<HTMLAnchorElement>('a[data-lang-choice]') ?? []);
+ function sync(){options.forEach(a=>{const url=new URL(a.href);url.search=location.search;url.hash=location.hash;a.href=url.href;});}
+ function show(open:boolean, focus=false){if(!button||!list)return; sync();list.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open&&focus)(options.find(a=>a.hasAttribute('aria-current'))||options[0])?.focus();}
+ button?.addEventListener('click',()=>show(!!list?.hidden));
+ button?.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();show(true,true)}});
+ pick?.addEventListener('keydown',e=>{if(e.key==='Escape'&&!list?.hidden){e.preventDefault();e.stopPropagation();show(false);button?.focus();return}
+ const i=options.indexOf(document.activeElement as HTMLAnchorElement);if(i<0)return;
+ const dir=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;
+ if(dir||e.key==='Home'||e.key==='End'){e.preventDefault();options[dir?(i+dir+options.length)%options.length:e.key==='Home'?0:options.length-1]?.focus();}});
+ pick?.addEventListener('focusout',e=>{if(!(e.relatedTarget instanceof Node) || !pick.contains(e.relatedTarget))show(false);});
+ document.addEventListener('click',e=>{if(e.target instanceof Node&&!pick?.contains(e.target))show(false);});
+ options.forEach(a=>a.addEventListener('click',()=>{sync();try{localStorage.setItem('nwn-language',a.dataset.langChoice||'zh-CN');}catch{}}));
+ window.addEventListener('hashchange',sync);sync();
+</script>
+<style>
+ .language-switch{position:relative;flex:none;display:grid;place-items:center}
+ #language-button{width:2rem;height:2rem;display:grid;place-items:center;border:0;border-radius:50%;color:var(--ink);cursor:pointer;background:transparent}
+ #language-button:hover,#language-button[aria-expanded=true]{background:var(--panel)}
+ #language-options[hidden]{display:none!important}
+ #language-options{position:absolute;z-index:21;top:calc(100% + 11px);inset-inline-end:0;list-style:none;min-width:10.5rem;width:max-content;padding:.38rem;margin:0;border:1px solid var(--rule);border-radius:.85rem;background:var(--paper);color:var(--ink);box-shadow:0 10px 26px #1417161c}
+ #language-options a{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:42px;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font:500 .92rem/1.3 system-ui,sans-serif}
+ #language-options a:hover,#language-options a:focus-visible{background:var(--panel)}
+ #language-options a[aria-current=true]::after{content:'';width:.45rem;height:.45rem;border-radius:50%;background:var(--orange)}
+</style>
