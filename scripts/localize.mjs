@@ -1,4 +1,5 @@
 /** Build-time localization, no runtime translator, no third-party requests. */
+import { newestDate, translationLastmods } from './sitemap-lastmod.mjs';
 import fs from 'node:fs';import path from 'node:path';import {parse,serialize,parseFragment} from 'parse5';
 const dist='dist',origin='https://nwbbs.cn',codes={'zh-CN':'','zh-Hant':'zh-hant',en:'en',ja:'ja',ko:'ko'};
 const hcode={'zh-CN':'zh_CN','zh-Hant':'zh_TW',en:'en_US',ja:'ja_JP',ko:'ko_KR'};
@@ -7,13 +8,16 @@ const dictionaries=Object.fromEntries(Object.keys(codes).map(l=>[l,JSON.parse(fs
 function htmlFiles(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(ent=>{if(dir===dist&&Object.values(codes).includes(ent.name))return [];let f=path.join(dir,ent.name);return ent.isDirectory()?htmlFiles(f):/\.html$/.test(f)?[f]:[];});}
 const sources=htmlFiles(dist).map(f=>({f,txt:fs.readFileSync(f,'utf8'),route:('/'+path.relative(dist,f)).replace(/index\.html$/,'')}));
 const routes=new Set(sources.map(s=>s.route)),missing=new Set(); const pref=(lang,route)=>(codes[lang]?'/'+codes[lang]:'')+route;
+const translationDates=Object.fromEntries(Object.keys(codes).map(lang=>[lang,translationLastmods(lang)]));
+const routeDates=new Map();let activeRoute;
+function noteTranslation(lang,key){const id=lang+'\t'+activeRoute;const date=newestDate(routeDates.get(id),translationDates[lang].get(key));if(date)routeDates.set(id,date);}
 function tr(s,lang){const k=s.trim();if(!k)return s;
- if(lang==='zh-CN')return own(dictionaries[lang],k)?s.replace(k,()=>dictionaries[lang][k]):s;
+ if(lang==='zh-CN'){if(!own(dictionaries[lang],k))return s;noteTranslation(lang,k);return s.replace(k,()=>dictionaries[lang][k]);}
  if(k==='，')return lang==='en'?' ':lang==='zh-Hant'?s:'';if(!/[\u3400-\u9fff]/u.test(k))return s;
  const d=dictionaries[lang];
- if(k.includes(' - ')){const parts=k.split(' - ');if(parts.every(p=>own(d,p)))return s.replace(k,()=>parts.map(p=>d[p]).join(' · '));}
- if(/^开发记录\s+\d{4}-\d\d-\d\d$/.test(k))return d['开发记录']+' '+k.slice(-10);
- if(!own(d,k)){missing.add(lang+'\t'+k);return s;}return s.replace(k,()=>d[k]);}
+ if(k.includes(' - ')){const parts=k.split(' - ');if(parts.every(p=>own(d,p))){parts.forEach(p=>noteTranslation(lang,p));return s.replace(k,()=>parts.map(p=>d[p]).join(' · '));}}
+ if(/^开发记录\s+\d{4}-\d\d-\d\d$/.test(k)){noteTranslation(lang,'开发记录');return d['开发记录']+' '+k.slice(-10);}
+ if(!own(d,k)){missing.add(lang+'\t'+k);return s;}noteTranslation(lang,k);return s.replace(k,()=>d[k]);}
 function localHref(href,lang,route){
  if(href?.startsWith('mailto:')&&href.includes('?')){
   // Keep recipient, headers and the destination unchanged; localize only the subject/body text.
@@ -34,7 +38,7 @@ const get=(n,k)=>n.attrs?.find(a=>a.name===k)?.value;
 function set(n,k,v){let a=n.attrs.find(a=>a.name===k);if(a)a.value=v;else n.attrs.push({name:k,value:v});}
 function structured(value,lang,route){if(typeof value==='string'){if(/^https?:/.test(value))return localHref(value,lang,route);if(/^zh(-CN)?$/i.test(value))return lang;return tr(value,lang);}
  if(Array.isArray(value))return value.map(v=>structured(v,lang,route));if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,structured(v,lang,route)]));return value;}
-for(const {f,txt,route} of sources){for(const lang of Object.keys(codes)){
+for(const {f,txt,route} of sources){activeRoute=route;for(const lang of Object.keys(codes)){
  const tree=parse(txt,{scriptingEnabled:false});function walk(n,skip=false){
  if(n.nodeName==='#text'){if(!skip)n.value=tr(n.value,lang);return;}
  if(!n.tagName){n.childNodes?.forEach(c=>walk(c,skip));return;}
@@ -69,8 +73,9 @@ for(const {f,txt,route} of sources){for(const lang of Object.keys(codes)){
 if(missing.size){console.warn('Unmapped strings:',missing.size,[...missing].slice(0,12));fs.writeFileSync('i18n-missing.json',JSON.stringify([...missing],null,2));process.exitCode=1;}
 console.log('Localized '+sources.length+' HTML routes × '+Object.keys(codes).length+' locales.');
 
-// Extend only the URLs Astro already includes in its sitemap. Keep Simplified
-// Chinese and existing exclusions/lastmod values intact; don't submit anything.
+// Retain existing sitemap exclusions. A localized page's lastmod includes
+// only translation strings actually used on that page.
+const sitemapDates = new Map();
 for (const file of fs.readdirSync(dist).filter(n => /^sitemap-\d+\.xml$/.test(n))) {
  const at = path.join(dist, file);
  const xml = fs.readFileSync(at,'utf8');
@@ -79,9 +84,25 @@ for (const file of fs.readdirSync(dist).filter(n => /^sitemap-\d+\.xml$/.test(n)
   if (!location?.startsWith(origin + '/')) return item;
   const route = location.slice(origin.length);
   if (!routes.has(route)) return item;
-  return item + Object.keys(codes).filter(lang => codes[lang]).map(lang => {
-   return item.replace('<loc>'+location+'</loc>', '<loc>'+origin+pref(lang,route)+'</loc>');
+  const baseDate = item.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  return Object.keys(codes).map(lang => {
+   let entry = item.replace('<loc>'+location+'</loc>', '<loc>'+origin+pref(lang,route)+'</loc>');
+   const date = newestDate(baseDate,routeDates.get(lang+'\t'+route));
+   if (date) {
+    entry = entry.replace(/<lastmod>[^<]*<\/lastmod>/,'').replace('</url>','<lastmod>'+date+'</lastmod></url>');
+    sitemapDates.set(file,newestDate(sitemapDates.get(file),date));
+   }
+   return entry;
   }).join('');
  });
  fs.writeFileSync(at, extended);
+}
+const indexFile = path.join(dist,'sitemap-index.xml');
+if (fs.existsSync(indexFile)) {
+ const index = fs.readFileSync(indexFile,'utf8').replace(/<sitemap>[^]*?<\/sitemap>/g,entry=>{
+  const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  const date = loc && sitemapDates.get(loc.split('/').pop());
+  return date ? entry.replace(/<lastmod>[^<]*<\/lastmod>/,'').replace('</sitemap>','<lastmod>'+date+'</lastmod></sitemap>') : entry;
+ });
+ fs.writeFileSync(indexFile,index);
 }

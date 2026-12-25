@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageLastmod } from './scripts/sitemap-lastmod.mjs';
 
 // 仓库为 caicaicat123.github.io（用户主页仓库），站点位于域名根路径，base 必须为 '/'。
 // 将来若迁移到子目录仓库（形如 caicaicat123/nwn-site），需同步改成对应仓库名。
@@ -59,7 +60,8 @@ export default defineConfig({
     sitemap({
       filter: page => !new URL(page).pathname.startsWith("/security/advisories/inc-2026-12-12-01/"),
       serialize(item) {
-        const value = lastmod.get(new URL(item.url).pathname);
+        const route = new URL(item.url).pathname;
+        const value = pageLastmod(route, lastmod.get(route));
         return value ? { ...item, lastmod: value } : item;
       },
     }),
