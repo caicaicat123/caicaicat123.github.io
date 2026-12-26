@@ -117,14 +117,14 @@ export const plugins = [
   {
     name: '幽灵',
     tag: 'TheGhost',
-    version: '1.8.0',
+    version: '1.8.1',
     platform: 'Paper / Purpur 1.21+',
     status: '长期维护' as PluginStatus,
     desc: '支持 15 家模型服务商的服务器 AI 插件：被点名时回应，保留短期对话记忆，心情会影响送礼与捉弄。',
-    releaseNote: '新增豆包、通义千问、Kimi、智谱等服务商预设，支持 15 家模型服务商及通用 OpenAI 兼容接口；可独立配置各服务商，并传入模型专用参数。',
+    releaseNote: '1.8.1 安全与稳定性更新：统一交互权限、请求限额及线程边界，默认保护玩家隐私，拒绝模型生成的原始控制台指令；保留 15 家模型服务商支持与既有玩法。',
     download: {
       label: '下载正式版 jar',
-      href: 'https://github.com/caicaicat123/theghost/releases/download/v1.8.0/theghost-1.8.0.jar',
+      href: 'https://github.com/caicaicat123/theghost/releases/download/v1.8.1/theghost-1.8.1.jar',
     } as PluginLink,
   },
 ] as const;

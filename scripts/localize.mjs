@@ -4,7 +4,11 @@ import fs from 'node:fs';import path from 'node:path';import {parse,serialize,pa
 const dist='dist',origin='https://nwbbs.cn',codes={'zh-CN':'','zh-Hant':'zh-hant',en:'en',ja:'ja',ko:'ko'};
 const hcode={'zh-CN':'zh_CN','zh-Hant':'zh_TW',en:'en_US',ja:'ja_JP',ko:'ko_KR'};
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const whitespaceKey = s => s.replace(/\s+/gu, '');
 const dictionaries=Object.fromEntries(Object.keys(codes).map(l=>[l,JSON.parse(fs.readFileSync('i18n/'+l+'.json','utf8'))]));
+const whitespaceKeys = Object.fromEntries(Object.entries(dictionaries).map(([lang, dict]) => {
+ const lookup = new Map(); for (const key of Object.keys(dict)) { const norm = whitespaceKey(key); if (lookup.has(norm)) { const prev = lookup.get(norm); if (prev !== null && dict[prev] !== dict[key]) lookup.set(norm, null); } else lookup.set(norm, key); } return [lang, lookup];
+}));
 function htmlFiles(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(ent=>{if(dir===dist&&Object.values(codes).includes(ent.name))return [];let f=path.join(dir,ent.name);return ent.isDirectory()?htmlFiles(f):/\.html$/.test(f)?[f]:[];});}
 const sources=htmlFiles(dist).map(f=>({f,txt:fs.readFileSync(f,'utf8'),route:('/'+path.relative(dist,f)).replace(/index\.html$/,'')}));
 const routes=new Set(sources.map(s=>s.route)),missing=new Set(); const pref=(lang,route)=>(codes[lang]?'/'+codes[lang]:'')+route;
@@ -17,7 +21,7 @@ function tr(s,lang){const k=s.trim();if(!k)return s;
  const d=dictionaries[lang];
  if(k.includes(' - ')){const parts=k.split(' - ');if(parts.every(p=>own(d,p))){parts.forEach(p=>noteTranslation(lang,p));return s.replace(k,()=>parts.map(p=>d[p]).join(' · '));}}
  if(/^开发记录\s+\d{4}-\d\d-\d\d$/.test(k)){noteTranslation(lang,'开发记录');return d['开发记录']+' '+k.slice(-10);}
- if(!own(d,k)){missing.add(lang+'\t'+k);return s;}noteTranslation(lang,k);return s.replace(k,()=>d[k]);}
+ const key=own(d,k)?k:whitespaceKeys[lang].get(whitespaceKey(k));if(!key){missing.add(lang+'\t'+k);return s;}noteTranslation(lang,key);return s.replace(k,()=>d[key]);}
 function localHref(href,lang,route){
  if(href?.startsWith('mailto:')&&href.includes('?')){
   // Keep recipient, headers and the destination unchanged; localize only the subject/body text.
@@ -44,8 +48,10 @@ for(const {f,txt,route} of sources){activeRoute=route;for(const lang of Object.k
  if(!n.tagName){n.childNodes?.forEach(c=>walk(c,skip));return;}
  const tag=n.tagName; if(tag==='html')set(n,'lang',lang);
  if(tag==='head'){
+ if(route!=='/404.html'&&route!=='/404/'){
  const extra=Object.keys(codes).map(code=>'<link rel="alternate" hreflang="'+code+'" href="'+origin+pref(code,route)+'">').join('')+'<link rel="alternate" hreflang="x-default" href="'+origin+route+'">';
  const alts=parseFragment(extra).childNodes;for(const a of alts){a.parentNode=n;n.childNodes.push(a);}
+ }
  if(route==='/'&&lang==='zh-CN'){const boot=parseFragment('<script>(function(){try{var p={"en":"en","ja":"ja","ko":"ko","zh-Hant":"zh-hant"}[localStorage.getItem("nwn-language")];if(p&&location.pathname==="/")location.replace("/"+p+"/"+location.search+location.hash)}catch(e){}})()</script>').childNodes[0];boot.parentNode=n;n.childNodes.unshift(boot);}
  }
  if(tag==='script'){if(get(n,'type')==='application/ld+json'&&n.childNodes.length){let ch=n.childNodes[0];ch.value=JSON.stringify(structured(JSON.parse(ch.value),lang,route)).replaceAll('<','\\u003c');}return;}
@@ -70,7 +76,7 @@ for(const {f,txt,route} of sources){activeRoute=route;for(const lang of Object.k
 }
  walk(tree);const out=path.join(dist,codes[lang],path.relative(dist,f));fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,serialize(tree,{scriptingEnabled:false}));
 }}
-if(missing.size){console.warn('Unmapped strings:',missing.size,[...missing].slice(0,12));fs.writeFileSync('i18n-missing.json',JSON.stringify([...missing],null,2));process.exitCode=1;}
+if(missing.size){console.warn('Unmapped strings:',missing.size,[...missing].slice(0,12));fs.writeFileSync('i18n-missing.json',JSON.stringify([...missing],null,2));process.exitCode=1;}else if(fs.existsSync('i18n-missing.json'))fs.unlinkSync('i18n-missing.json');
 console.log('Localized '+sources.length+' HTML routes × '+Object.keys(codes).length+' locales.');
 
 // Retain existing sitemap exclusions. A localized page's lastmod includes

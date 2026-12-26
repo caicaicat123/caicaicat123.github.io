@@ -80,3 +80,11 @@ node scripts/generate-og.mjs
 - 所有路由可访问：`/`、`/minecraft`、`/security`、`/projects`、`/roadmap`、`/about`、`/contact`、`/404`。
 - 移动端 375px 宽度无横向滚动。
 - `public/CNAME` 内容为 `nwbbs.cn`，`astro.config.mjs` 的 `site` 为 `https://nwbbs.cn`，`base` 为 `/`。
+
+
+## 构建与安全维护
+
+- 使用 Node.js 24.24.0（最低 Node 22.23.4）、npm ci；运行 `npm run check`、`npm run build`、`npm run verify:site`、`npm audit`。
+- 生产为 GitHub Pages 静态站点。仅代码变更或主动派发触发全量构建，实时服务状态仍直接读取监控 API；不可用时显示有时间标记的快照。
+- 目前固定 Astro 7、MDX 8；为修复 SVG 处理器传递依赖、旧 YAML 依赖并兼容当前类型检查，package.json 中暂固定了 CSS 解析依赖、YAML 和 Astro language-server。升级上游后应重新评估这些 overrides，不要强制降级。
+- 五语言构建仍对未翻译文本严格失败，仅允许唯一且翻译一致的空白差异匹配。404 不提供不可索引 canonical / hreflang。

@@ -38,6 +38,7 @@ const fullTitle = ogType === 'article'
   ? `${title} - 博客 - ${site.name}`
   : `${site.name} - ${title}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const isNotFound = /^\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
 const ogImage = new URL('/og-default.png', Astro.site ?? site.url).href;
 const ogImageAlt = `${site.name} · ${site.nameEn}`;
 // 品牌写法统一（结构化数据 / OG 图 / 标题同源）
@@ -93,7 +94,7 @@ const breadcrumb =
     <meta name="keywords" content={site.keywords.join(',')} />
     <meta name="author" content={site.name} />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <link rel="canonical" href={canonical} />
+    {!isNotFound && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/nwn-mark.svg" />
     <link rel="apple-touch-icon" href="/nwn-mark.png" />
     <meta name="theme-color" content="#f9f5eb" />
@@ -131,7 +132,7 @@ const breadcrumb =
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!isNotFound && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
